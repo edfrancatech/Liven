@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Livem</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b5d75">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Livem">
+<style>
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/atkinson-400.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/atkinson-700.woff2) format("woff2")}
+:root{--bg:#eef2f4;--card:#fff;--ink:#14262e;--mute:#58707a;--pri:#0b5d75;--onpri:#fff;--acc:#f5b700;--ok:#1e8e4e;--bad:#c8372d;--line:#d3dde1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1b20;--card:#182830;--ink:#eaf2f4;--mute:#9bb2ba;--pri:#4cb7d6;--onpri:#06222b;--line:#2b414b;--ok:#4cc47f;--bad:#ff7b70}}
+:root[data-theme="dark"]{--bg:#0f1b20;--card:#182830;--ink:#eaf2f4;--mute:#9bb2ba;--pri:#4cb7d6;--onpri:#06222b;--line:#2b414b;--ok:#4cc47f;--bad:#ff7b70}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;color:var(--ink);font:18px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+.app{max-width:560px;margin:0 auto;padding:16px 16px 120px}
+h1{font-size:28px;margin:8px 0 4px}
+p{margin:0 0 12px;color:var(--mute)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.btn{display:block;width:100%;min-height:56px;border:0;border-radius:14px;font:700 19px "Atkinson Hyperlegible",system-ui,sans-serif;background:var(--pri);color:var(--onpri);cursor:pointer;padding:12px 16px}
+.btn.ok{background:var(--ok);color:#fff}.btn.bad{background:var(--bad);color:#fff}
+.btn.ghost{background:transparent;color:var(--pri);border:2px solid var(--pri)}
+.btn.sm{width:auto;min-height:44px;padding:6px 14px;font-size:16px;flex:none}
+.btn.off{opacity:.5}
+.btn:focus-visible,nav button:focus-visible,.check:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;margin-bottom:12px}.row>*{flex:1}
+input,select{width:100%;min-height:56px;font:inherit;font-size:19px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);margin-bottom:12px}
+label{font-weight:700;display:block;margin-bottom:4px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.qty{font-size:26px;font-weight:700}.low{color:var(--bad)}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:15px;font-weight:700;background:var(--acc);color:#14262e}
+.tag.g{background:var(--ok);color:#fff}
+.ln{border-top:1px solid var(--line);padding:8px 0}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);display:flex;overflow-x:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1 0 auto;border:0;background:none;color:var(--mute);font:700 11px "Atkinson Hyperlegible",system-ui,sans-serif;white-space:nowrap;padding:8px 10px;border-radius:12px;cursor:pointer}
+nav button span{display:block;font-size:24px}
+nav button.on{color:var(--pri);background:color-mix(in srgb,var(--pri) 14%,transparent)}
+.check{display:flex;gap:12px;align-items:center;min-height:60px;cursor:pointer}
+.check i{width:34px;height:34px;border:3px solid var(--mute);border-radius:10px;flex:none;display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff}
+.check.done i{background:var(--ok);border-color:var(--ok)}.check.done b{text-decoration:line-through;color:var(--mute)}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(100px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:14px;border-radius:14px;text-align:center;font-weight:700;max-width:528px;margin:auto}
+.who{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+canvas{width:100%;height:180px;border:2px solid var(--line);border-radius:14px;background:#fff;touch-action:none;margin-bottom:12px}
+.tbl{display:grid;grid-template-columns:62px 1fr 64px 36px;gap:6px;font-size:16px}
+@media print{nav,.noprint{display:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div id="t"></div>
+<script src="jspdf.umd.min.js"></script>
+<script>
+var MK=["Magalu","Shopee","Mercado Livre","Amazon","Leroy Merlin"],ROLES=["Administrador","Expedição","Estoque","Assistente"],me=null;
+var LOGO="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAhsAAAEVCAMAAAB+G9diAAAAkFBMVEX//////vf//e///OT99vP++c7+97/+9a/+85z98Y/98If973/2+/zu+Pr69Pfl9Pfd8PX46uje5+7M6fD4287q1eDwy8PD5e274evK36Cy3eip2uW62a2h1uOY0uCYz8iQzt6Hy9t/x9l2w9bxuJ/du83crLXkoJLTlJ7ThWLme03BhKWye5/jbjuxZI6qVoQfo2gCAAAPSElEQVR42u2dC3eqyBKFicZHjA8cQ+LVK+MjkkRy4P//u1HzOFFoqOouGgh7rzVrzZo5xwh8qdpV1d04DgRBEARBEARBEARBEARBEARBEARBFVH7BvcAStXNYNDFXYDS1L2/v7/r4D5AKWHj/qR+G7cCSgkbZ/VgO6C0sHHSHUIHlBo2EDogZdiA64DUYeOoAQoWKDVsnPMK7gqUFjbOeQWmA0oNG6hXIGXYOJkOwIGwMbhXwAFHirChFOBA2AAcEDNsAA6EjQzBkCJsAA6IGTZOcKAJhrChEjqkCBtKYbaCsIFiBWKGjaPgR5unDg2N+ztYjsbpjsgGLAfCBiwHxA0b6HIgbCCrQOywgVoFYSOrVsEdQ9iAHUXYYKIBO4qwoRbO50DYUAaOFm4bwgbqWIQNruA4EDbgOJqsVk+HDZQqzVC7rwEHehzwHGiONj508F0HpipN0U0fZSykUg9uFJKCA24UcCCpQGw4kFRgSJFUoGMpO0BSgRRiNcEGuF+NUh/tL0ih1gCGA1KoC8MBqWqVAeZtkEDgwLJRBA4YDuisHlYGQgq1YUYh8x5HHzerYWI0R3GzkFQwioU+NEDXHDKuVMBG09RFEQsZGw6wATbABvQpNL8gYzbQ/EIRCzagT/XBBgQ2IKbuwAYELwqhhoVk1ELvC1IIfVFIpQ7YgBTqYaE5ZFrCYv0GrCjYgLh2A2uJYTewIRbiphS0RZFS0BaFmFUKSliEDZQpEDdsoExB2IAVhY664YQNTFPQ24DdgFhb6H+H3RjOFv5md5a/mk9AgExGqX93Yzhb7y61XbqgQCCjZHU3RvNrVe9iR8vtLkWbGTg4y7/Uv//+T+YESTdxy7O+hXutkYWYMd+ptKHHjuR1En8Jkj+9cgEr8Q3/L1PB8thYXf/hNe8x+9fK/9V3N7sMrYZgw4iNjhgbs8SfZpnC5F/PjTuLXba2E7BhwkZLjI1hIvEvOBexTvza5wWa1S5XM7Chz0bfEWPDWSZSPuMaJtznOlzvdkJwgA3+DJbJxszkTiXA2kqgQYNDzcaowWwMHEE2nIQzXNKdKDchLXdEuSZsrCbNZaMnysaC+btv4ESfqGjstiMDNvxsO/ur2WiJsjHR9IKnh3D9N33mT1LLN2Eju9apBButbqsINnqOKBvJpLIiXt+ISdWawUY+oFls7NbDirPROz5H5by0pc1GW5iNZKQntp+S2WjIy0CZWWVowkYWHFVg42PR+F0aHu1O/16Xjb4jzMZIN6lseS42rR3qz2eu+7RM+19zIzYy4NBmYyoaNr4eZ7fT/jqavt3u9s4jV1022tJsJG0DrW/ObKkm//h2/u04XX/HzWw5bKj/vi4b0ygcC6GR94ItTTZyp/N8NjQa3xqjmITb8C9+yuwyCvmuY8iGMorpshHGceTJsJF3MrkmGy15NoZaHcZkKnpiFSnXj27yA44lAc5cNlRwaLLhxScFNsKGJhs9R54Nvb75nGdhF7ne5AuOH6nGjA0FrHpsjKMzG/H7uPiwocfG4KYINrSGscx+6jo//5y/+WZOrJIIbKSbaj02XuNPmeeV/Nd5arFR0G42jWEscw4zpPzhJWflF4WNVDi02PDib0X7osOGFhtF7Urhzsz4eciltD1HnEYDiY20x67DxldG+dC+4LChxUZROw/4ffMhz4lePxCBhaE0NlK65zpsBHEsBgfh9UkabBS3YYk9jH1i1r1zpgWSYiMFDg02vDgWg4Py8nA+GwXuc2QWHfwhjM+cpImxkWy+a7DxHsvBQXnrGpuNQas4Nrh9c5ebhHytaZ4EG4nuOZ+NII7F4KCEDT4bhZ64seYNydkdEV9n9Z4MG9dwsNmYRilsxF5xYYPNRrFb2Xj+gb8CucS4cd1MYbMRpqGh2ecghQ0uG33qe6SHie1IpL/Fqjv4E5jy/EbCWXPZ2Mfp0uqQ0t7xymODbjY0+qLsyRkzA5VZpyThYLIxjhRsxGFRYYPJRtspmA1O31xjGWFZ/Y2UnMdkI4yV2hcUNnhsdJyi2eD0zTWWH7u6a9mF2PhBI48NT40G33IQwwaLjY5TPBuM0kNj/DLkLc4wYmOyzYSDxYY6o5wtRzFhg8NGz7HAxoycKLTGtn8titA5Gxn72rLhYLERxJkKCgkbDDZ6jg026H1zrTWEi68TWKQOccja8zjL2oTNYcPLRiOOpkWEDTobPccOG1QXobf2ePKxbGfoOBbYUMDBZ+M9hw1WrUIOG2Q2eo4lNqjVB3Prwd+kspnJkZG3VzoVDjYbQZwrr4CwQWWj49hig3pgguYGWlf4wKacffQLATamUT4b7wWEDSIbHcceG7RNTIanuXyEqIujfrZaG4nyzlhYmrMRxgTt5cMGiY1B27HIBm3l+MrkwA7ld5RnIwUOJht7ChpxJB82KGz0W45NNkgFCHPrAZXCAthIXg6PjXFEYoMaOBhhg8BG78axywZlhKa9e/ZCVthInATDYyOkoUF1HHeCbAw012sYsEHZxGRwlIttNhJwsNjwYqpIpQrnRQZ5bPR11w0bsEHom7tazY2S2LheZ8Jhg5pRjnqVDhs5bOgvGzZhI78GWQo4UXtsXHXPOWzsY7rGwmEjk42+wWaD5D17oEgxRVvys06V2LiEg5VTAjobe+GwkcHGwGhlaPKe/SHomdY35249KJ2Ni24vz4t65KzyLhw21GzolSeGbExpfXP2WbOls/EzTzL7G3Q4prJhQ8VGz3SngRYbL7QyZCLjRK2y8QMObl90/C6UVNoDATZ65ntQtNh4dJSLG4ZZTnTrVJ+Nv4mQPWubRkJJ5aZrWqf0JHYn6bBxoA3gDQ8/L4uNb6T5M3pPsFLpG7CxkNm3psPGS4aj8Hl9U+XXumiffk7Z5ikaybPxBQefDWopS2p/tXva676E3o+kw8aU9vz5Ww9+xCPJdT1cNj7h0GCD2Dmnrg3s9AY1Y+Mts4PxRMo3OTo9kO1iVBYbH91zHTZoloOxqLjTu6sTG4+ZM/jvYews8ZIleiTY0A95K4KNDzh02CD2wFhfvZ3HR3XYONzy+uYamkivMme/P+UEhxYbtMEKe3Nsq93tKdxpv18dNl4uP0CsGFH0U323DDZO3XMtNmiBQ/PIhZt2u9PtdvtnHf+l22630sq4eWayJt8EPhsPhYzTHHWi8kclsHGEQ4+NqaQZ1Szxy2LjrZgxfJrdYC1Ml2bDmeixQSpVwrLYWHFW4bHZeMx+kCK7V8V3w9p8X9tetlCRZWPDuRY2G7fXn6C5AYX+nWb1YmMqXqjIsTFhFQ5cNl7yf57xw3TFCx+r73mMbLNBf9v3grWQi8vGQ/IjpCbxqu/k1IyNsIgiVkSJCddako1DTsWpv5Zci43J12/KsEJsBJVlY8HrNzDZeE4dfgjsQdFjg36eoEU29lVlg1tSMtmYUgoj4puYBPzGropseBVlI3nOyFayL/qS+hkmw3ijOmUENkzQyOsO8Nh4TLc4O+G+OfUKZvSH1ng2Zlv2wigWGwfFh0j3zal9UZ8erRrOxmiVsmZu4wiy8Uz7/TXuSaxoT9FlZM9GszFb7rIPQxRgQ7l4nvnu1zw90RqtPqOt8ptr2HmmfF+x1Da3YuCw8UYvnLdGFzshNdOezOZGv4eNnZ5cSTYeyQ/TtG++ITz2Cas4qlhfdFo+G/ndawYbB8bDNOybz/O7aYmSzK9KX7T8WRtFm6EkGy+sO2jUN0+2WpfDvEb9rCJsePVgw3Uk2ZiyHqZZUkka64v3faa8kH5TlXlKUP7aHoIoj4fOxlvm5xhsRqGxdnz6i4+n4j6t+Rdrj42oDmyQ6kg6G4/ZJbRw33ypSpOq/+5UhA2vAutFZdCgs3G4zfwc7htg8zTcyqZPa2yEsfXWFxsN4kiDzMYLr5dp3DefyV6tLTZo26WnpbJBtYJkNh7Yz9JwLd+ScbXryqztIZ3BETklsrEhPxcqG4fcT5LexDRcky93O3EKY2PBYoO2kT4skY0FvblAZeOZ/3tuuomJDAcBDV02puE7hw3i6SxBaWz4nGD+D5GNW427P7MDBwUNTTaCOGaxQTzVySuJDeb+0YDGxgvho+Q3MZHgIKGhxcb5dDcOG680NITtBpGNDffMits3GhsPhM+S38TkDPMN6ZoWJflsjD+qUQYbRDRoJxOLsrFZPfErg0caGwfKZ43Ek8ppbrKVsVZsNvaf1oHOBhUN8YU9bo40u5BvNDaeSR+2vD6MReIciNTVbN9Bg5xAmWx4386BzAYZDemUUpAe/vx5uxZ3zFa4XNXCpc2soJ84Dtgv/p1SDxeVTykF6eUPSS8lf83JMiWzrIoiQ3HCcDAmZKC4snva2DrQ2Hgs/5vOFj9rls1yNizqJ01VE5FIedqOF9LJqEtKeaShcajI13Xdp9PiWNct8ocEGREgnQ4WGdrnOdnWWz1SikXlHVgfBVcZwQsiFhlxNK7FjZjS0CjXidrUmFRrhMHe87zp8Z8gZILx65zoW1PQ2POfNF81+UWrjxO1kk5CC2TUJWzUzIkWnE6C2IpqEjZe4ETJHlRKQT1uB9WJPvx+MqahHTLqUqQ4z3CiNj1onXobcKJ/21220AhrckMeiCnl9vez4bxbyih1aRTBif5wosgoP3ULJ2o7q9Qlo1CdaDOaG9T3rDWiRiGP2Z4bwsa4+FLFq8u9gBO1bTn2tbkVcKKJJgfmKJ9OFM0Nu340rM99wJgtRa/FofE+rs9tgBO1Cked0MCCL6tw1AkNOFGrcNQKDYzZbMJRLzTgRC2Wsq/1un5sPchqgkUNbXnBiRJuj+DEPvJqdvFY8JUtuWXFYe1+veBELeWVoHYXTnWit81lg7jBLSdoePW7bjQ3bISOaF/Di8aCL2o1a0JHMK7jJcOJ0j2pLh2vNS3xDhizFUxHXcnAgi8mHdzMEtUzm8CJ6rnS1+hX1yZwosXjEYX7ca2vEmM2XTyCMPssH6/2l4gFXyZ87IPwPRkugr33G67uAWM2c3vqeUdIjjqd+jX+PdcFJwoZNjcecacaJzhRyNCJIqU0T1jwBRk6UYzZ4EThRCE4UQjNDahgJ4oxW/OEBV8QnCjE1AO2HkBwohBPWPAFGTpRNDfgRLHgC2I6UWw9gBOFE4W+nSiaG5BCGLNBKmHrAWToRLHgC04UThRiNjfgROFE4UQhphNFSmmesPUAUgkLviCl3XgmCdN5CIIgCIIgCIIgCIIgCIIgCIIgCIIg6LfoP8xtZHQXAlsSAAAAAElFTkSuQmCC",ICON="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAYFBMVEX////+//////z+/v7//v3//P79/v33/v75+fnN4+RswMhmvMhgvMpdvMhluMRkjZFFU1QlMTIhICAVIR4eHR0ZHRseHBscHB4cHBwcHBgaHBwfGx0bGxshGBwSGBoPEBBq6NPFAAAEeUlEQVR42u2Z2XbaMBCGbeRVgLzJ8qLF7/+W/Uc2gSSExAbO6YUnPUmbtPNpRrOqQf9mCXbADtgBO+AlAGN6c/ltL98CqK/ywXohQJrpKrJ+OUC6qixmKYuyNvLVgHoqgw/JKvcOQJZc5F0ANp+fBTtgB+yAHfDfAOTbAAkAppbyrRZMigAdPp4DjONooAP+IEDk9YeMZWXVODf2Spmx6zqttwG6bmwhUKCkc02RHVgYRknCopQLUZTVNKiBfmztZgAM6Lu6c9SQeRoFYbAATkfOgXBODkqN4zYA/p2GyNZVheCCp3QHC+AMOXJRVG4YhrbdBBjbsbNa143D6Y+nMwDxLeCEX1yURDBbAVp3HZzP+em8ANgFcJrlyIvGWb0R0AIA93BBquCiOGbJIZwv+QjlxyMZATepzYCa9J/puMcvgBNdAggnT0BSPL7pe4C2aeVYCU56cAVwUcQ+okgsLgIcd105a/HX9TqAQfTD/1DifQHAIQnjrwDyFO6hs0PTqnUAZRX0C9LtVf0IEAIEbYd2XAeQemx8fJ494oEFIJTkpHblJTdN50rBvwGimzA9LzchKjhpNWC0dkIU+Rv4AXCaDTzzwtVqJaC3GkXANTBC3ALC6MZFMwCfEUlyLUBr07YIJVQK4QFBdKB6HbOsmKE3QibIn7erRw3HJ9tciwAIwzgO8oq+dUtA+W7m7er+7vMIYGtyE2UyOxyCJAnQcKqpWTJ8dhPneb4sWJWrVwIGNVekIouTQ5SmfsOx2pX8eg88TdNlvSqnlQCUJCI0ZTmrCP2OZm1DNlwBoGbETspJrgagbls9lXmWz5LllYEJlTguBMFZnCaoVH4eWOsii4xupR7q6iqybXE1HyaIPM5SFFsA8vsb7iOA1jBCKjR445wZjMEXALSFCXPToUrOEpw/yYJ8ujuS/ekxRF6lx7CB+klthxyUY1hCwyZAcddDqwFSKW2lo2KO8+eXCEoQwO5uqv0FYG5lsNoMAAhB+jPmhz6WBXySZqMFRtZfhcYBqKfcng3IsvtZ8LfHkDK/I0iwJLoAvAEveQz5kBCHPhyWP1AJcc8Aro8hJGmSxZDokKCIxyG6RJYW008vVavG9882wEcApGlGISqlfDkgDANqc0gBPhhpXm6B70Boo2GaV1b2ZrMFEoCA3Ts/iwGIs7xopHnmze4+gOoDQjXNOSaXtT35G+BTFDGEJWNRzAJSj4yuGvkk4PPhqYWF/vCknuYWbZ56N0XXvJGyyLlPZU7a57Glf8pFqBXTJ/GFbhYaOciA5wD952LnKowyJz900XBPo+P4JKC/6VQYKt28+Sxz65bh96EMAxombR8eQWOd7teO7w8F68zc84/zetBt2HAeCjZcW/mWfIb+aqQVanwlQOsBLYjTsuyXQGK+9L9Yuq5XbSUu+n99S9gAaE0NE2gBbNXQvwPQ0w5XlK6TwxsAumtHGk8xBqmtjyG/AJpGKeWP347dGwC6aYwaJMbWodv4GPJbJozL55FC6g2AV7+b7oAdsAP+f8A/d2z989kPnw4AAAAASUVORK5CYII=";
+var K=function(n){return "3526121234567800019055001"+("000000000"+n).slice(-9)+"1"+"00000"+("000"+n).slice(-3)+"0"};
+var NF=[["381","Mercado Bela Vista Ltda","12/12/2026","R$ 2.480,00","Caixa",12],["382","Loja Central Comércio Ltda","14/12/2026","R$ 1.150,50","Pallet",4],["383","Distribuidora Horizonte S.A.","15/12/2026","R$ 3.900,00","Caixa",20],["384","Atacadão Primavera Ltda","16/12/2026","R$ 780,00","Saco",15],["385","Comercial Rio Verde Ltda","16/12/2026","R$ 5.260,00","Pallet",2]].map(function(x){return {k:K(x[0]),n:"000."+x[0],c:x[1],d:x[2],v:x[3],e:x[4],q:x[5]}});
+var EMB=["Caixa","Pallet","Saco","Rolo","Volume"];
+function def(){return {prod:[{n:"Caixa de papelão G",q:180,u:"un"},{n:"Caixa de papelão M",q:95,u:"un"},{n:"Pallet de madeira",q:6,u:"un"},{n:"Filme stretch",q:40,u:"rolos"},{n:"Fita adesiva",q:70,u:"rolos"},{n:"Etiqueta térmica",q:24,u:"rolos"}],
+ped:[{id:"1042",c:"Mercado Bela Vista",it:[["Caixa de papelão G",10],["Fita adesiva",2]],ck:{},ok:false},{id:"1043",c:"Loja Central",it:[["Pallet de madeira",4],["Filme stretch",3]],ck:{},ok:false}],
+hist:[],users:demoU(),
+tr:{JT:[],Alfa:[],Jamef:[],Binho:[],Favorita:[],Mira:[]}}}
+var S=null;try{S=JSON.parse(localStorage.getItem("livem1"))}catch(x){}
+if(!S||!S.prod||!S.tr)S=def();
+if(!S.users||!S.users.length||S.users.some(function(u){return !u.p}))S.users=demoU();
+S.users.forEach(function(u){if(u.n=="Marcos")u.n="Eduardo"});
+MK.forEach(function(m){if(!S.tr[m])S.tr[m]=[]});
+if(!S.notas)S.notas=[];if(!S.salvos)S.salvos=[];
+function save(){try{localStorage.setItem("livem1",JSON.stringify(S))}catch(x){}}
+function e(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var $=function(i){return document.getElementById(i)};
+var role=null,tab="rom",busca="",nfb="",mov="Entrada",cur=null,fase="lista",sg=false,motor="",tmr;
+var hoje=new Date().toLocaleDateString("pt-BR");
+function toast(m){$("t").innerHTML='<div class="toast" role="status">'+e(m)+'</div>';clearTimeout(tmr);tmr=setTimeout(function(){$("t").innerHTML=""},2600)}
+function go(t){tab=t;cur=null;sv=null;fase="lista";draw()}
+var ACC={"Administrador":["rom","nf","mk","sv","est","ped","mov","ac"],"Expedição":["rom","nf","sv"],"Estoque":["est","ped","mov"],"Assistente":["mk","nf","sv"]};
+function login(r){role=r;tab=ACC[r][0];cur=null;draw()}
+function sair(){role=null;me=null;cur=null;sv=null;fase="lista";draw()}
+function draw(){
+if(!role){loginView();return}
+var adm=role=="Administrador";
+var tabs=[["rom","🚚","Romaneio"],["nf","🧾","Notas"],["mk","🛒","Marketplaces"],["sv","🗂️","Salvos"],["est","📦","Estoque"],["ped","✅","Pedidos"],["mov","🔄","Registrar"],["ac","👥","Acessos"]];
+tabs=ACC[role].map(function(k){return tabs.filter(function(x){return x[0]==k})[0]});
+var V={rom:vR,mk:vR,ped:vP,nf:vN,sv:vS,est:vE,mov:vM,ac:vA};
+var h='<div class="who"><div style="display:flex;align-items:center;gap:10px;min-width:0"><img src="'+ICON+'" alt="Livem" width="40" height="40" style="border-radius:10px;flex:none"><p style="margin:0">'+e(me.n)+' · '+role+'</p></div><button class="btn ghost sm" onclick="sair()">Sair</button></div>'+V[tab]();
+h+='<nav>'+tabs.map(function(x){return '<button class="'+(tab==x[0]?"on":"")+'" onclick="go(\''+x[0]+'\')"><span>'+x[1]+'</span>'+x[2]+'</button>'}).join("")+'</nav>';
+$("app").innerHTML=h;if((tab=="rom"||tab=="mk")&&cur!==null&&fase=="assina")initSig()}
+/* Estoque */
+function lE(){var l=S.prod.filter(function(p){return p.n.toLowerCase().indexOf(busca.toLowerCase())>-1});
+return l.length?l.map(function(p){var b=p.q<10;return '<div class="card item"><div><b>'+e(p.n)+'</b>'+(b?'<br><span class="tag">Está acabando</span>':'')+'</div><div class="qty '+(b?"low":"")+'">'+p.q+' <small>'+p.u+'</small></div></div>'}).join(""):'<div class="card">Nenhum produto encontrado. Tente outra palavra.</div>'}
+function vE(){return '<h1>Estoque</h1><p>Quanto temos de cada produto.</p><input placeholder="Buscar produto…" aria-label="Buscar produto" value="'+e(busca)+'" oninput="busca=this.value;$(\'ls\').innerHTML=lE()"><div id="ls">'+lE()+'</div>'+(role=="Administrador"?'<div class="card"><label>Novo produto</label><input id="np" placeholder="Nome do produto"><button class="btn ghost" onclick="addP()">Adicionar produto</button></div>':'')}
+function addP(){var v=$("np").value.trim();if(!v){toast("Digite o nome do produto");return}
+if(S.prod.some(function(p){return p.n.toLowerCase()==v.toLowerCase()})){toast("Esse produto já existe");return}
+S.prod.push({n:v,q:0,u:"un"});save();toast(v+" adicionado");draw()}
+/* Registrar */
+function vM(){return '<h1>Entrada e saída</h1><p>Escolha o que aconteceu e preencha.</p><div class="row"><button class="btn '+(mov=="Entrada"?"ok":"ghost")+'" onclick="mov=\'Entrada\';draw()">Chegou produto</button><button class="btn '+(mov=="Saída"?"bad":"ghost")+'" onclick="mov=\'Saída\';draw()">Saiu produto</button></div><label for="mp">Produto</label><select id="mp">'+S.prod.map(function(p,i){return '<option value="'+i+'">'+e(p.n)+'</option>'}).join("")+'</select><label for="mq">Quantidade</label><input id="mq" type="number" inputmode="numeric" min="1" value="1"><button class="btn" onclick="salvarMov()">Registrar '+mov.toLowerCase()+'</button><h1 style="font-size:22px;margin-top:20px">Últimos registros</h1>'+(S.hist.length?S.hist.slice(0,8).map(function(x){return '<div class="card item"><div><b>'+e(x.p)+'</b><br><small>'+e(x.d)+' · '+e(x.w)+'</small></div><div class="qty '+(x.t=="Saída"?"low":"")+'" style="font-size:22px">'+(x.t=="Saída"?"−":"+")+x.q+'</div></div>'}).join(""):'<div class="card">Nenhum registro ainda. O primeiro aparece aqui.</div>')}
+function salvarMov(){var i=+$("mp").value,q=Math.floor(+$("mq").value),p=S.prod[i];
+if(!(q>0)){toast("Digite uma quantidade maior que zero");return}
+if(mov=="Saída"&&q>p.q){toast("Só temos "+p.q+" no estoque");return}
+p.q+=mov=="Entrada"?q:-q;
+S.hist.unshift({t:mov,p:p.n,q:q,w:me.n,d:new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})});S.hist=S.hist.slice(0,50);save();
+toast(mov+" registrada: "+q+" × "+p.n);tab="est";draw()}
+/* Pedidos */
+function vP(){return '<h1>Conferir pedidos</h1><p>Toque em cada item quando separar.</p>'+S.ped.map(function(o,k){var n=o.it.filter(function(x,j){return o.ck[j]}).length;
+return '<div class="card"><div class="item"><b>Pedido '+o.id+' · '+e(o.c)+'</b><span class="tag '+(o.ok?"g":"")+'">'+(o.ok?"Conferido":"Aguardando")+'</span></div>'+
+o.it.map(function(x,j){return '<div class="check '+(o.ck[j]?"done":"")+'" role="checkbox" aria-checked="'+(!!o.ck[j])+'" tabindex="0" onclick="mk('+k+','+j+')"><i>'+(o.ck[j]?"✓":"")+'</i><b>'+x[1]+' × '+e(x[0])+'</b></div>'}).join("")+
+(o.ok?'':'<button class="btn ok '+(n<o.it.length?"off":"")+'" onclick="fim('+k+')">Finalizar conferência</button>')+'</div>'}).join("")}
+function mk(k,j){var o=S.ped[k];if(o.ok)return;o.ck[j]=!o.ck[j];save();draw()}
+function fim(k){var o=S.ped[k],f=o.it.filter(function(x,j){return !o.ck[j]}).length;if(f){toast("Falta conferir "+f+" item(ns)");return}o.ok=true;save();toast("Pedido "+o.id+" conferido!");draw()}
+/* Notas */
+function noRom(k){var w=null;Object.keys(S.tr).forEach(function(t){if(S.tr[t].some(function(r){return r.k==k}))w=t});return w}
+var cfm=false;
+function base(){return S.nfZ?[]:NF}
+function todas(){var l=base().slice();S.notas.forEach(function(r){if(!l.some(function(x){return x.k==r.k}))l.push(r)});Object.keys(S.tr).forEach(function(t){S.tr[t].forEach(function(r){if(!l.some(function(x){return x.k==r.k}))l.push({k:r.k,n:r.n,c:r.c,d:hoje,v:"—",e:r.e,q:r.q})})});return l}
+function limparN(){S.nfZ=true;S.notas=[];Object.keys(S.tr).forEach(function(t){S.tr[t]=[]});cfm=false;nfb="";save();toast("Histórico de notas apagado");draw()}
+function limpaN(){return (cfm?'<div class="card" style="margin-top:12px"><b>Apagar todo o histórico de notas?</b><p>As notas somem e os romaneios abertos ficam vazios. Os romaneios salvos continuam guardados. Não dá para desfazer.</p><div class="row" style="margin:0"><button class="btn ghost" onclick="cfm=false;draw()">Cancelar</button><button class="btn bad" onclick="limparN()">Apagar tudo</button></div></div>':'<button class="btn bad" style="margin-top:12px" onclick="cfm=true;draw()">Apagar histórico de notas</button>')+(S.nfZ?'<button class="btn ghost" style="margin-top:12px" onclick="S.nfZ=false;save();draw()">Restaurar notas de exemplo</button>':'')}
+function lN(){var l=todas().filter(function(x){return (x.n+x.c).toLowerCase().indexOf(nfb.toLowerCase())>-1});
+return l.length?l.map(function(x){var w=noRom(x.k);return '<div class="card item"><div><b>Nota '+x.n+'</b><br>'+e(x.c)+'<br><small>'+x.d+'</small>'+(w?'<br><span class="tag g">No romaneio '+e(w)+'</span>':'')+'</div><div class="qty" style="font-size:20px">'+x.v+'</div></div>'}).join(""):'<div class="card">'+(todas().length?"Nenhuma nota encontrada. Tente outro número ou cliente.":"Nenhuma nota guardada.")+'</div>'}
+function vN(){return '<h1>Notas fiscais</h1><p>Procure pelo número ou pelo cliente.</p><input placeholder="Buscar nota…" aria-label="Buscar nota" value="'+e(nfb)+'" oninput="nfb=this.value;$(\'ln\').innerHTML=lN()"><div id="ln">'+lN()+'</div><button class="btn ghost" onclick="toast(\'No app de verdade, aqui você envia o XML da nota\')">Importar nota (XML)</button>'+(role=="Administrador"?limpaN():'')}
+/* Acessos */
+function R(v,n){return (v>>>n)|(v<<(32-n))}
+function sha(m){var u=unescape(encodeURIComponent(m)),l=u.length*8,N=(((l+64)>>9)<<4)+16,b=new Array(N).fill(0),i,j;
+for(i=0;i<u.length;i++)b[i>>2]|=u.charCodeAt(i)<<(24-(i%4)*8);
+b[l>>5]|=128<<(24-l%32);b[N-1]=l;
+var H=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225],K=sha.k;
+if(!K){K=sha.k=[];for(var c=2,n=0;n<64;c++){for(var p=2;p*p<=c&&c%p;p++);if(p*p>c)K[n++]=(Math.pow(c,1/3)*4294967296)|0}}
+for(i=0;i<N;i+=16){var w=b.slice(i,i+16),a=H.slice();
+for(j=16;j<64;j++){var x=w[j-15],y=w[j-2];w[j]=(w[j-16]+(R(x,7)^R(x,18)^(x>>>3))+w[j-7]+(R(y,17)^R(y,19)^(y>>>10)))|0}
+for(j=0;j<64;j++){var e=a[4],t1=(a[7]+(R(e,6)^R(e,11)^R(e,25))+((e&a[5])^(~e&a[6]))+K[j]+w[j])|0,t2=((R(a[0],2)^R(a[0],13)^R(a[0],22))+((a[0]&a[1])^(a[0]&a[2])^(a[1]&a[2])))|0;
+a=[(t1+t2)|0,a[0],a[1],a[2],(a[3]+t1)|0,a[4],a[5],a[6]]}
+for(j=0;j<8;j++)H[j]=(H[j]+a[j])|0}
+return H.map(function(v){return ("0000000"+(v>>>0).toString(16)).slice(-8)}).join("")}
+function salt(){return Math.random().toString(36).slice(2,10)}
+function hp(p,s){return sha(s+p)}
+function mkU(n,r,p){var s=salt();return {n:n,r:r,s:s,p:hp(p,s)}}
+function demoU(){return [mkU("Eduardo","Administrador","admin123"),mkU("Ana","Expedição","ana123"),mkU("Seu José","Estoque","jose123"),mkU("Paula","Assistente","paula123")]}
+function norm(s){return String(s).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function loginView(){$("app").innerHTML='<div style="background:#fff;border-radius:18px;padding:12px;margin:12px 0 16px;text-align:center"><img src="'+LOGO+'" alt="Livem" style="max-width:100%;height:auto;max-height:190px"></div><p>Logística simples, do estoque à entrega. Entre com seu nome e sua senha.</p><div class="card"><label for="ln_">Nome</label><input id="ln_" autocomplete="username" placeholder="Seu nome"><label for="lp">Senha</label><input id="lp" type="password" autocomplete="current-password" placeholder="Sua senha" onkeydown="if(event.keyCode==13)entrar()"><p id="lerr" role="alert" style="color:var(--bad);font-weight:700;margin:0 0 8px"></p><button class="btn" onclick="entrar()">Entrar</button></div><p>Protótipo de demonstração: os dados ficam salvos só neste aparelho.</p>'}
+function entrar(){var n=norm($("ln_").value),p=$("lp").value,u=S.users.filter(function(x){return norm(x.n)==n})[0];
+if(!n||!p){$("lerr").textContent="Digite seu nome e sua senha.";return}
+if(!u||u.p!=hp(p,u.s)){$("lerr").textContent="Nome ou senha incorretos. Confira e tente de novo.";$("lp").value="";return}
+me=u;login(u.r)}
+function opR(s){return ROLES.map(function(r){return '<option'+(r==s?" selected":"")+'>'+r+'</option>'}).join("")}
+function nAdm(){return S.users.filter(function(x){return x.r=="Administrador"}).length}
+function setR(i,v){var u=S.users[i];if(u.r=="Administrador"&&v!="Administrador"&&nAdm()<2){toast("Precisa existir ao menos um administrador");draw();return}u.r=v;save();if(u===me){role=v;tab=ACC[v][0];draw()}toast("Acesso de "+u.n+" atualizado")}
+function setP(i){var p=$("p"+i).value,u=S.users[i];if(p.length<6){toast("A senha precisa ter ao menos 6 caracteres");return}u.s=salt();u.p=hp(p,u.s);save();draw();toast("Senha de "+u.n+" trocada")}
+function remU(i){var u=S.users[i];if(u===me)return;if(u.r=="Administrador"&&nAdm()<2){toast("Precisa existir ao menos um administrador");return}S.users.splice(i,1);save();draw();toast(u.n+" removido")}
+function addU(){var n=$("nn").value.trim(),p=$("n2").value;if(!n){toast("Digite o nome da pessoa");return}if(p.length<6){toast("A senha precisa ter ao menos 6 caracteres");return}if(S.users.some(function(x){return norm(x.n)==norm(n)})){toast("Já existe alguém com esse nome");return}S.users.push(mkU(n,$("nr").value,p));save();draw();toast(n+" adicionado")}
+function vA(){return '<h1>Acessos</h1><p>Quem pode entrar no Livem e o que cada pessoa vê.</p>'+S.users.map(function(u,i){return '<div class="card"><div class="item"><b>'+e(u.n)+'</b>'+(u===me?'<span class="tag g">Você</span>':'<button class="btn ghost sm" onclick="remU('+i+')">Remover</button>')+'</div><label for="r'+i+'" style="margin-top:8px">Acesso</label><select id="r'+i+'" onchange="setR('+i+',this.value)">'+opR(u.r)+'</select><label for="p'+i+'">Nova senha</label><input id="p'+i+'" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"><button class="btn ghost" onclick="setP('+i+')">Trocar senha</button></div>'}).join("")+'<div class="card"><b>Adicionar pessoa</b><label for="nn" style="margin-top:8px">Nome</label><input id="nn" placeholder="Nome para entrar"><label for="n2">Senha</label><input id="n2" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"><label for="nr">Acesso</label><select id="nr">'+opR("Expedição")+'</select><button class="btn" onclick="addU()">Adicionar pessoa</button></div>'}
+/* Romaneio */
+function L(){return S.tr[cur]}
+function tot(){var t={},n=0;L().forEach(function(x){t[x.e]=(t[x.e]||0)+x.q;n+=x.q});return {t:t,n:n}}
+function brk(t){return Object.keys(t).map(function(k){return k+": "+t[k]}).join(" · ")}
+function lista(){return Object.keys(S.tr).filter(function(n){return (MK.indexOf(n)>-1)==(tab=="mk")})}
+function abrir(i){cur=lista()[i];fase="lista";draw()}
+function addTR(){var v=$("nt").value.trim();if(!v){toast("Digite o nome da transportadora");return}if(S.tr[v]){toast("Essa transportadora já existe");return}S.tr[v]=[];save();toast(v+" adicionada");draw()}
+function bad(m){toast(m);var i=$("ck");if(i)i.value=""}
+function chk(v){if(v.replace(/\D/g,"").length>=44)addNF(v)}
+function addNF(raw){var k=String(raw).replace(/\D/g,"");
+if(k.length!=44){bad("Código incompleto: a nota tem 44 números");return}
+var x=base().filter(function(n){return n.k==k})[0];if(!x){bad("Nota não encontrada");return}
+var w=noRom(k);if(w){bad("Esta nota já está no romaneio "+w);return}
+L().unshift({k:k,n:x.n,c:x.c,e:x.e,q:x.q});save();draw();toast("Nota "+x.n+" adicionada");var i=$("ck");if(i)i.focus()}
+function simular(){var x=base().filter(function(n){return !noRom(n.k)})[0];if(!x){toast("Todas as notas de exemplo já foram adicionadas");return}addNF(x.k)}
+function setE(i,v){L()[i].e=v;save();draw()}
+function setQ(i,v){L()[i].q=Math.max(0,parseInt(v)||0);save();draw()}
+function tirar(i){L().splice(i,1);save();draw()}
+var manOpen=false,sv=null;
+function guardaN(r){var i=-1;S.notas.forEach(function(x,j){if(x.k==r.k)i=j});var o={k:r.k,n:r.n,c:r.c,e:r.e,q:r.q,d:hoje,v:"—"};if(i>-1)S.notas[i]=o;else S.notas.push(o)}
+function abreS(i){sv=i;draw()}
+function vis(r){return role=="Administrador"||(MK.indexOf(r.t)>-1)==(role=="Assistente")}
+function vS(){
+if(sv!==null){var r=S.salvos[sv];if(!r){sv=null;return vS()}
+return '<div class="row" style="margin-bottom:6px"><b style="font-size:22px">'+e(r.t)+'</b><button class="btn ghost sm" style="flex:none" onclick="sv=null;draw()">Voltar</button></div><p>'+e(r.d)+' · Motorista: '+e(r.m)+(r.g?' · RG/CPF: '+e(r.g):'')+'</p><div class="card"><div class="qty">'+r.tq+' volumes</div><p style="margin:0">'+r.n.length+' nota(s) · '+brk(r.tt)+'</p></div><div class="card" style="padding:8px 14px">'+lin("Nota","Cliente","Emb.","Qtd","font-weight:700;border-top:0")+r.n.map(function(x){return lin(e(x.n),e(x.c),e(x.e),x.q)}).join("")+lin("","TOTAL","",r.tq,"font-weight:700;border-top:2px solid var(--ink)")+'</div><div class="card"><b>Assinatura do motorista</b><img alt="Assinatura" src="'+e(r.s)+'" style="width:100%;background:#fff;border-radius:10px;margin-top:8px"></div><button class="btn" onclick="pdf('+sv+')">Gerar PDF</button>'}
+return '<h1>Romaneios salvos</h1><p>Todos os romaneios assinados. Abra para rever ou gere o PDF.</p>'+(S.salvos.some(vis)?S.salvos.map(function(r,i){return !vis(r)?"":'<div class="card"><div class="item"><b style="font-size:20px">'+e(r.t)+'</b><span class="tag g">'+r.n.length+' nota(s)</span></div><p style="margin:4px 0 0">'+e(r.d)+' · Motorista: '+e(r.m)+' · '+r.tq+' volumes</p><div class="row" style="margin:12px 0 0"><button class="btn ghost" onclick="abreS('+i+')">Abrir</button><button class="btn" onclick="pdf('+i+')">Gerar PDF</button></div></div>'}).join(""):'<div class="card">Nenhum romaneio salvo ainda. Ao fechar e assinar um romaneio, ele aparece aqui.</div>')}
+async function pdf(i){var r=S.salvos[i];if(!r)return;
+if(!window.jspdf){toast("Não foi possível montar o PDF agora. Tente de novo.");return}
+try{var d=new jspdf.jsPDF({unit:"mm",format:"a4"}),y=20;
+d.setFontSize(18);d.text("Livem - Romaneio de coleta",15,y);y+=9;
+d.setFontSize(11);d.text("Transportadora: "+r.t,15,y);y+=6;d.text("Data: "+r.d,15,y);y+=6;d.text("Motorista: "+r.m,15,y);y+=6;if(r.g){d.text("RG/CPF: "+r.g,15,y);y+=6}y+=4;
+d.setFont(undefined,"bold");d.text("Nota",15,y);d.text("Cliente",45,y);d.text("Emb.",140,y);d.text("Qtd",180,y);d.setFont(undefined,"normal");y+=2;d.line(15,y,195,y);y+=6;
+r.n.forEach(function(x){if(y>260){d.addPage();y=20}d.text(String(x.n),15,y);d.text(String(x.c).slice(0,48),45,y);d.text(String(x.e),140,y);d.text(String(x.q),180,y);y+=7});
+d.line(15,y-3,195,y-3);y+=4;d.setFont(undefined,"bold");d.text("TOTAL: "+r.tq+" volumes em "+r.n.length+" nota(s)",15,y);y+=12;
+if(y>220){d.addPage();y=20}
+d.setFont(undefined,"normal");d.text("Assinatura do motorista:",15,y);y+=3;if(r.s)d.addImage(r.s,"PNG",15,y,90,33);y+=38;d.text(r.m+(r.g?" - RG/CPF "+r.g:""),15,y);
+await salvaArq("romaneio-"+r.t.replace(/[^\w-]+/g,"-")+"-"+r.id+".pdf",d.output("arraybuffer"));toast("PDF salvo")}catch(x){if(x&&(x.code=="declined"||x.name=="AbortError"))return;toast("Não foi possível gerar o PDF")}}
+async function salvaArq(nome,buf){
+var dl=window.claude?await claude.use("downloads"):null;
+if(dl){await dl.save({filename:nome,data:buf});return}
+var blob=new Blob([buf],{type:"application/pdf"}),f=null;
+try{f=new File([blob],nome,{type:"application/pdf"})}catch(x){}
+if(f&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:nome});return}catch(x){if(x&&x.name=="AbortError")throw x}}
+var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}
+function num(s){return String(s).replace(/\D/g,"").replace(/^0+/,"")}
+function manualForm(){return '<details class="card" '+(manOpen||tab=="mk"?"open":"")+' ontoggle="manOpen=this.open"><summary style="font-weight:700;cursor:pointer;min-height:44px">'+(tab=="mk"?"Adicionar nota à mão":"O código não funcionou? Adicione a nota à mão")+'</summary><label for="mnf">Número da NF</label><input id="mnf" inputmode="numeric" placeholder="Ex.: 386"><label for="mcl">Nome do cliente</label><input id="mcl" placeholder="Nome do cliente"><label for="mem">Tipo de embalagem</label><select id="mem">'+EMB.map(function(m){return '<option>'+m+'</option>'}).join("")+'</select><label for="mqt">Quantidade</label><input id="mqt" type="number" inputmode="numeric" min="1" placeholder="Quantidade"><button class="btn" onclick="addMan()">Adicionar nota</button></details>'}
+function addMan(){var n=$("mnf").value.trim(),c=$("mcl").value.trim(),q=Math.floor(+$("mqt").value),m=$("mem").value;
+if(!num(n)){toast("Digite o número da NF");return}
+if(!c){toast("Digite o nome do cliente");return}
+if(!(q>0)){toast("Digite a quantidade");return}
+var dup=null;Object.keys(S.tr).forEach(function(t){if(S.tr[t].some(function(r){return num(r.n)==num(n)}))dup=t});
+if(dup){toast("A NF "+n+" já está no romaneio "+dup);return}
+var r={k:"manual-"+num(n),n:n,c:c,e:m,q:q};L().unshift(r);guardaN(r);save();manOpen=true;draw();toast("Nota "+n+" adicionada")}
+function ir(f){fase=f;draw()}
+function initSig(){var c=$("cv");if(!c)return;c.width=c.offsetWidth;c.height=c.offsetHeight;var g=c.getContext("2d");g.lineWidth=3;g.lineCap="round";g.strokeStyle="#14262e";sg=false;var on=false;
+c.onpointerdown=function(ev){on=true;c.setPointerCapture(ev.pointerId);var r=c.getBoundingClientRect();g.beginPath();g.moveTo(ev.clientX-r.left,ev.clientY-r.top)};
+c.onpointermove=function(ev){if(!on)return;var r=c.getBoundingClientRect();g.lineTo(ev.clientX-r.left,ev.clientY-r.top);g.stroke();sg=true};
+c.onpointerup=function(){on=false}}
+function fimRom(){var n=$("mn").value.trim();if(!n){toast("Digite o nome do motorista");return}var dc=$("md").value.trim();if(dc.replace(/[^0-9a-zA-Z]/g,"").length<5){toast("Digite o RG ou o CPF do motorista");return}if(!sg){toast("O motorista precisa assinar");return}motor=n;var T=tot();S.salvos.unshift({id:Date.now(),t:cur,d:new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}),m:n,g:dc,n:L().map(function(x){return {n:x.n,c:x.c,e:x.e,q:x.q}}),tq:T.n,tt:T.t,s:$("cv").toDataURL("image/png")});save();ir("ok")}
+function novoRom(){S.tr[cur]=[];save();ir("lista")}
+function lin(a,b,c,d,s){return '<div class="tbl ln" style="'+(s||"")+'"><span>'+a+'</span><span>'+b+'</span><span>'+c+'</span><b style="text-align:right">'+d+'</b></div>'}
+function vR(){
+if(cur===null){var ks=lista();return '<h1>'+(tab=="mk"?"Romaneios dos marketplaces":"Romaneio")+'</h1><p>Escolha '+(tab=="mk"?"o marketplace":"a transportadora")+'.</p>'+ks.map(function(n,i){var a=S.tr[n],q=0;a.forEach(function(x){q+=x.q});return '<div class="card"><div class="item"><b style="font-size:22px">'+e(n)+'</b><span class="tag '+(a.length?"":"g")+'">'+(a.length?a.length+" nota(s) · "+q+" volumes":"Vazio")+'</span></div><br><button class="btn" onclick="abrir('+i+')">Abrir romaneio</button></div>'}).join("")+(role=="Administrador"&&tab=="rom"?'<div class="card"><label for="nt">Nova transportadora</label><input id="nt" placeholder="Nome da transportadora"><button class="btn ghost" onclick="addTR()">Adicionar transportadora</button></div>':'')}
+var T=tot(),H='<div class="row" style="margin-bottom:6px"><b style="font-size:22px">'+e(cur)+'</b>'+(fase=="lista"?'<button class="btn ghost sm" style="flex:none" onclick="cur=null;draw()">Trocar</button>':'')+'</div>';
+if(fase=="ok")return H+'<div class="card"><h1>Romaneio salvo ✓</h1><p>'+L().length+' nota(s) e '+T.n+' volume(s) entregues a <b>'+e(motor)+'</b>, com assinatura.</p><p>Ele ficou guardado na aba Salvos, onde você pode abrir de novo e gerar o PDF.</p><button class="btn ghost" onclick="pdf(0)">Gerar PDF agora</button></div><button class="btn" onclick="novoRom()">Começar novo romaneio</button>';
+if(fase=="assina")return H+'<h1>Romaneio de coleta</h1><p>'+hoje+' · Veja a lista e assine no final.</p><div class="card"><div class="qty">'+T.n+' volumes</div><p style="margin:0">'+L().length+' nota(s) · '+brk(T.t)+'</p></div><div class="card" style="padding:8px 14px">'+lin("Nota","Cliente","Emb.","Qtd","font-weight:700;border-top:0")+L().map(function(x){return lin(x.n,e(x.c),x.e,x.q)}).join("")+lin("","TOTAL","",T.n,"font-weight:700;border-top:2px solid var(--ink)")+'</div><label for="mn">Nome do motorista</label><input id="mn" placeholder="Nome completo"><label for="md">RG ou CPF do motorista</label><input id="md" autocomplete="off" placeholder="Digite o RG ou o CPF"><label>Assine com o dedo</label><canvas id="cv"></canvas><div class="row"><button class="btn ghost" onclick="initSig()">Limpar</button><button class="btn ok" onclick="fimRom()">Confirmar e assinar</button></div><button class="btn ghost" onclick="ir(\'lista\')">Voltar</button>';
+H+=(tab=="mk")?'<h1>Romaneio de hoje</h1><p>Adicione as notas à mão. Quando o motorista chegar, feche o romaneio.</p>':'<h1>Romaneio de hoje</h1><p>Bipe as notas ao longo do dia. Quando o motorista chegar, feche o romaneio.</p><input id="ck" inputmode="numeric" autocomplete="off" aria-label="Código de barras da nota" placeholder="Código de barras da nota" oninput="chk(this.value)" onkeydown="if(event.key==\'Enter\')addNF(this.value)"><div class="row"><button class="btn ghost" onclick="toast(\'No app de verdade, abre a câmera para ler\')">📷 Câmera</button><button class="btn ghost" onclick="simular()">Simular leitura</button></div>';
+H+=manualForm();
+if(!L().length)return H+'<div class="card">'+(tab=="mk"?"Nenhuma nota ainda. Preencha os campos acima para adicionar a primeira.":"Nenhuma nota ainda. Bipe a primeira nota ou adicione à mão.")+'</div>';
+return H+'<div class="card"><div class="qty">'+T.n+' volumes</div><p style="margin:0">'+L().length+' nota(s) · '+brk(T.t)+'</p></div>'+L().map(function(x,i){return '<div class="card"><div class="item"><b>NF '+x.n+'</b><button class="btn ghost sm" onclick="tirar('+i+')">Tirar</button></div><p style="color:var(--ink);margin:2px 0 10px">'+e(x.c)+'</p><div class="row" style="margin:0"><select aria-label="Embalagem" onchange="setE('+i+',this.value)" style="margin:0">'+EMB.map(function(m){return '<option'+(m==x.e?" selected":"")+'>'+m+'</option>'}).join("")+'</select><input type="number" aria-label="Quantidade" inputmode="numeric" min="0" value="'+x.q+'" onchange="setQ('+i+',this.value)" style="margin:0"></div></div>'}).join("")+'<button class="btn" onclick="ir(\'assina\')">Fechar romaneio e coletar assinatura</button>'}
+draw();
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
