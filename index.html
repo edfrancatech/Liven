@@ -37,7 +37,7 @@ p{margin:0 0 12px;color:var(--mute)}
 .btn.ghost{background:transparent;color:var(--pri);border:2px solid var(--pri)}
 .btn.sm{width:auto;min-height:44px;padding:6px 14px;font-size:16px;flex:none}
 .btn.off{opacity:.5}
-.btn:focus-visible,nav button:focus-visible,.check:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn:focus-visible,nav button:focus-visible,.cbx:focus-visible,.check:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .row{display:flex;gap:10px;align-items:center;margin-bottom:12px}.row>*{flex:1}
 input,select{width:100%;min-height:56px;font:inherit;font-size:19px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);margin-bottom:12px}
 label{font-weight:700;display:block;margin-bottom:4px}
@@ -55,6 +55,7 @@ nav button.on{color:var(--pri);background:color-mix(in srgb,var(--pri) 14%,trans
 .check.done i{background:var(--ok);border-color:var(--ok)}.check.done b{text-decoration:line-through;color:var(--mute)}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(100px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:14px;border-radius:14px;text-align:center;font-weight:700;max-width:528px;margin:auto}
 .who{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.cbx{width:48px;height:48px;border:3px solid var(--mute);border-radius:12px;background:transparent;color:#fff;font:700 28px system-ui,sans-serif;cursor:pointer;flex:none;display:grid;place-items:center;padding:0}.cbx.on{background:var(--ok);border-color:var(--ok)}.cbx[disabled]{cursor:default;opacity:.75}
 canvas{width:100%;height:180px;border:2px solid var(--line);border-radius:14px;background:#fff;touch-action:none;margin-bottom:12px}
 .tbl{display:grid;grid-template-columns:62px 1fr 64px 36px;gap:6px;font-size:16px}
 @media print{nav,.noprint{display:none}}
@@ -64,7 +65,6 @@ canvas{width:100%;height:180px;border:2px solid var(--line);border-radius:14px;b
 <div class="app" id="app"></div>
 <div id="t"></div>
 <script src="jspdf.umd.min.js"></script>
-<script src="scan.min.js"></script>
 <script src="fb.min.js"></script>
 <script>
 var MK=["Magalu","Shopee","Mercado Livre","Amazon","Leroy Merlin"],ROLES=["Administrador","Expedição","Estoque","Assistente"],me=null;
@@ -82,7 +82,7 @@ function e(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;
 var $=function(i){return document.getElementById(i)};
 var role=null,tab="rom",busca="",nfb="",mov="Entrada",cur=null,fase="lista",sg=false,motor="",tmr;
 var hoje=new Date().toLocaleDateString("pt-BR");
-function toast(m){var sm=$("scm");if(sm){sm.textContent=m;if(scn)scn.msgFix=Date.now()+3500;return}$("t").innerHTML='<div class="toast" role="status">'+e(m)+'</div>';clearTimeout(tmr);tmr=setTimeout(function(){$("t").innerHTML=""},2600)}
+function toast(m){$("t").innerHTML='<div class="toast" role="status">'+e(m)+'</div>';clearTimeout(tmr);tmr=setTimeout(function(){$("t").innerHTML=""},2600)}
 function go(t){tab=t;cur=null;sv=null;fase="lista";draw()}
 var ACC={"Administrador":["rom","nf","mk","sv","est","ped","mov","ac"],"Expedição":["rom","nf","sv"],"Estoque":["est","ped","mov"],"Assistente":["mk","nf","sv"]};
 function login(r){role=r;tab=ACC[r][0];cur=null;draw()}
@@ -126,8 +126,8 @@ function todas(){var l=base().slice();S.notas.forEach(function(r){if(!l.some(fun
 function limparN(){S.notas=[];Object.keys(S.tr).forEach(function(t){S.tr[t]=[]});cfm=false;nfb="";save();toast("Histórico de notas apagado");draw()}
 function limpaN(){return (cfm?'<div class="card" style="margin-top:12px"><b>Apagar todo o histórico de notas?</b><p>As notas somem e os romaneios abertos ficam vazios. Os romaneios salvos continuam guardados. Não dá para desfazer.</p><div class="row" style="margin:0"><button class="btn ghost" onclick="cfm=false;draw()">Cancelar</button><button class="btn bad" onclick="limparN()">Apagar tudo</button></div></div>':'<button class="btn bad" style="margin-top:12px" onclick="cfm=true;draw()">Apagar histórico de notas</button>')}
 function lN(){var l=todas().filter(function(x){return (x.n+x.c).toLowerCase().indexOf(nfb.toLowerCase())>-1});
-return l.length?l.map(function(x){var w=noRom(x.k);return '<div class="card item"><div><b>Nota '+x.n+'</b><br>'+e(x.c)+'<br><small>'+x.d+'</small>'+(w?'<br><span class="tag g">No romaneio '+e(w)+'</span>':'')+'</div><div class="qty" style="font-size:20px">'+x.v+'</div></div>'}).join(""):'<div class="card">'+(todas().length?"Nenhuma nota encontrada. Tente outro número ou cliente.":"Nenhuma nota guardada.")+'</div>'}
-function vN(){return '<h1>Notas fiscais</h1><p>Procure pelo número ou pelo cliente.</p><input placeholder="Buscar nota…" aria-label="Buscar nota" value="'+e(nfb)+'" oninput="nfb=this.value;$(\'ln\').innerHTML=lN()"><div id="ln">'+lN()+'</div>'+(role=="Administrador"?limpaN():'')}
+return l.length?l.map(function(x){var w=noRom(x.k);return '<div class="card item"><div><b>Nota '+x.n+'</b><br>'+e(x.c)+'<br><small>'+x.d+(x.q?' · '+x.q+' volume(s)'+(x.e?' · '+x.e:''):'')+'</small>'+(w?'<br><span class="tag g">No romaneio '+e(w)+'</span>':'')+'</div><div class="qty" style="font-size:20px">'+x.v+'</div></div>'}).join(""):'<div class="card">'+(todas().length?"Nenhuma nota encontrada. Tente outro número ou cliente.":"Nenhuma nota guardada.")+'</div>'}
+function vN(){return '<h1>Notas fiscais</h1><p>Procure pelo número ou pelo cliente.</p>'+impBtn()+'<input placeholder="Buscar nota…" aria-label="Buscar nota" value="'+e(nfb)+'" oninput="nfb=this.value;$(\'ln\').innerHTML=lN()"><div id="ln">'+lN()+'</div>'+(role=="Administrador"?limpaN():'')}
 /* Acessos */
 /* ---- sincronizacao (Firebase) ---- */
 function clean(o){return JSON.parse(JSON.stringify(o))}
@@ -138,7 +138,7 @@ function flat(){var a=[];Object.keys(S.tr).forEach(function(t){S.tr[t].forEach(f
 var COL={
 produtos:{all:function(){return S.prod},id:function(x){return x.id},to:function(x){return {n:x.n,q:x.q,u:x.u}},from:function(i,d){return {id:i,n:d.n,q:d.q,u:d.u}},inc:"q",del:1,set:function(a){S.prod=a.sort(function(x,y){return x.n<y.n?-1:1})}},
 pedidos:{all:function(){return S.ped},id:function(x){return x.id},to:function(x){return {c:x.c,ok:!!x.ok,ts:x.ts||0,it:x.it.map(function(m){return {p:m[0],q:m[1]}}),ck:mapK(x.ck,"i")}},from:function(i,d){return {id:i,c:d.c,ok:!!d.ok,ts:d.ts||0,it:(d.it||[]).map(function(m){return [m.p,m.q]}),ck:unK(d.ck)}},del:0,set:function(a){S.ped=a.sort(function(x,y){return y.ts-x.ts})}},
-itens:{all:flat,id:function(x){return x.k},to:function(x){return {t:x.t,n:x.n,c:x.c||"",e:x.e,q:x.q,ts:x.ts}},from:function(i,d){return {k:i,t:d.t,n:d.n,c:d.c||"",e:d.e,q:d.q,ts:d.ts||0}},del:1,set:function(a){ITL=a;rebuildTr()}},
+itens:{all:flat,id:function(x){return x.k},to:function(x){return {t:x.t,n:x.n,c:x.c||"",e:x.e,q:x.q,ts:x.ts,ok:!!x.ok}},from:function(i,d){return {k:i,t:d.t,n:d.n,c:d.c||"",e:d.e,q:d.q,ts:d.ts||0,ok:!!d.ok}},del:1,set:function(a){ITL=a;rebuildTr()}},
 notas:{all:function(){return S.notas},id:function(x){return x.k},to:function(x){return {n:x.n,c:x.c||"",e:x.e,q:x.q,d:x.d||"",v:x.v||"—"}},from:function(i,d){return {k:i,n:d.n,c:d.c||"",e:d.e,q:d.q,d:d.d||"",v:d.v||"—"}},del:1,set:function(a){S.notas=a.sort(function(x,y){return x.n<y.n?1:-1})}},
 hist:{all:function(){return S.hist},id:function(x){return x.id},to:function(x){return {id:x.id,t:x.t,p:x.p,q:x.q,w:x.w,d:x.d}},from:function(i,d){return {id:d.id,t:d.t,p:d.p,q:d.q,w:d.w,d:d.d}},del:0,q:{by:"id",n:40},set:function(a){S.hist=a.sort(function(x,y){return y.id-x.id})}},
 salvos:{all:function(){return S.salvos},id:function(x){return x.id},to:function(x){return {id:x.id,t:x.t,d:x.d,m:x.m,g:x.g||"",n:x.n,tq:x.tq,tt:x.tt,s:x.s||""}},from:function(i,d){return {id:d.id,t:d.t,d:d.d,m:d.m,g:d.g||"",n:d.n,tq:d.tq,tt:d.tt,s:d.s||""}},del:0,q:{by:"id",n:100},set:function(a){S.salvos=a.sort(function(x,y){return y.id-x.id})}}};
@@ -160,11 +160,10 @@ if(role=="Administrador")subs.push(FB.sub("users",null,function(a){S.users=a.map
 function netTxt(){var p=false;for(var k in PW)if(PW[k])p=true;return !navigator.onLine?"Sem internet · salvo no aparelho":p?"Enviando…":"Sincronizado"}
 function setNet(){var n=$("net");if(n)n.textContent=netTxt()}
 window.addEventListener("online",setNet);window.addEventListener("offline",setNet);
-function soft(){if(!role)return;var a=document.activeElement,f=a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName);
-if(fase=="assina"||scn||(f&&a.id!="ck")){pendDraw=true;return}
-var v=a&&a.id=="ck"?a.value:null,sv0={};document.querySelectorAll("#app input[id],#app select[id]").forEach(function(i){if(i.id!="ck"&&i.type!="password"&&i.value!=="")sv0[i.id]=i.value});
-draw();Object.keys(sv0).forEach(function(id){var n=$(id);if(n&&(n.tagName=="SELECT"||n.value===""))n.value=sv0[id]});
-if(v!==null){var n=$("ck");if(n){n.value=v;n.focus()}}}
+function soft(){if(!role)return;var a=document.activeElement,f=a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName),sv0={};
+if(fase=="assina"||f){pendDraw=true;return}
+document.querySelectorAll("#app input[id],#app select[id],#app textarea[id]").forEach(function(i){if(i.type!="password"&&i.type!="file"&&i.value!=="")sv0[i.id]=i.value});
+draw();Object.keys(sv0).forEach(function(id){var n=$(id);if(n&&(n.tagName=="SELECT"||n.value===""))n.value=sv0[id]})}
 document.addEventListener("focusout",function(){if(pendDraw)setTimeout(function(){if(pendDraw)soft()},350)});
 /* ---- entrada e pessoas ---- */
 function onUser(u){
@@ -173,7 +172,7 @@ FB.get("config/setup").then(function(d){boot=d?"login":"setup";draw()}).catch(fu
 uid=u.uid;boot="load";if(usub)usub();
 usub=FB.sub("users/"+uid,null,function(d){if(!d||d.ativo===false){role=null;me=null;subsOff();boot="noacc";draw();return}
 var novo=!me||me.r!=d.r;me={uid:uid,n:d.n,r:d.r,email:d.email};
-if(novo){subsOff();role=d.r;tab=ACC[role][0];cur=null;sv=null;fase="lista";listen()}draw()})}
+if(novo){subsOff();role=d.r;tab=ACC[role][0];cur=null;sv=null;fase="lista";listen();draw()}else soft()})}
 function uname(s){return String(s).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,".").replace(/[^a-z0-9._-]/g,"")}
 function mkEmail(u){return u+"."+Math.random().toString(36).slice(2,8)+"@livem.example.com"}
 function msgErr(e){var c=(e&&e.code)||"";return /invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)?"Usuário ou senha incorretos.":/network/.test(c)?"Sem conexão com a internet.":/too-many/.test(c)?"Muitas tentativas. Espere um pouco e tente de novo.":/weak-password/.test(c)?"Senha fraca: use 6 ou mais caracteres.":/permission/.test(c)?"Sem permissão. Confira se as regras do Firebase foram publicadas.":/recent/.test(c)?"Por segurança, saia e entre de novo antes de trocar a senha.":"Não foi possível. Tente de novo."}
@@ -219,84 +218,52 @@ function brk(t){return Object.keys(t).map(function(k){return k+": "+t[k]}).join(
 function lista(){return Object.keys(S.tr).filter(function(n){return (MK.indexOf(n)>-1)==(tab=="mk")})}
 function abrir(i){cur=lista()[i];fase="lista";draw()}
 function addTR(){var v=$("nt").value.trim();if(!v){toast("Digite o nome da transportadora");return}if(S.tr[v]){toast("Essa transportadora já existe");return}S.tr[v]=[];save();toast(v+" adicionada");draw()}
-function bad(m){toast(m);var i=$("ck");if(i)i.value=""}
-function chk(v){if(v.replace(/\D/g,"").length>=44)addNF(v)}
-function addNF(raw){var k=String(raw).replace(/\D/g,"");
-if(k.length!=44){bad("Código incompleto: a nota tem 44 números");return}
-var x=base().filter(function(n){return n.k==k})[0];if(!x){if(!chkDV(k)){bad("Código lido errado. Tente de novo.");return}var nn=k.slice(25,34);x={k:k,n:nn.replace(/(\d{3})(\d{3})(\d{3})/,"$1.$2.$3"),c:"",e:"Caixa",q:1,novo:1}}
-var w=noRom(k);if(w){bad("Esta nota já está no romaneio "+w);return}
-L().unshift({k:k,n:x.n,c:x.c,e:x.e,q:x.q});if(x.novo)guardaN(L()[0]);save();draw();toast("Nota "+x.n+" adicionada"+(x.c?"":". Preencha o cliente."));var i=$("ck");if(i&&!$("scn"))i.focus()}
-
-/* ---- camera e leitura do codigo de barras ---- */
-var scn=null;
-function lumOf(im,n){var l=new Uint8ClampedArray(n);for(var i=0,k=0;k<n;i+=4,k++)l[k]=(im[i]*299+im[i+1]*587+im[i+2]*114)/1000;return l}
-function vavg(l,W,H,r){var o=new Uint8ClampedArray(W*H),n=2*r+1,x,y,a;for(x=0;x<W;x++){a=0;for(y=-r;y<=r;y++)a+=l[Math.min(H-1,Math.max(0,y))*W+x];for(y=0;y<H;y++){o[y*W+x]=a/n;a+=l[Math.min(H-1,y+r+1)*W+x]-l[Math.max(0,y-r)*W+x]}}return o}
-function bin2(l,W,H){var w=W>>1,h=H>>1,o=new Uint8ClampedArray(w*h),x,y;for(y=0;y<h;y++)for(x=0;x<w;x++)o[y*w+x]=(l[2*y*W+2*x]+l[2*y*W+2*x+1]+l[(2*y+1)*W+2*x]+l[(2*y+1)*W+2*x+1])/4;return [o,w,h]}
-function gray(l,w,h){var d=new Uint8ClampedArray(w*h*4);for(var i=0;i<l.length;i++){d[i*4]=d[i*4+1]=d[i*4+2]=l[i];d[i*4+3]=255}return new ImageData(d,w,h)}
-function rotImg(cv,deg){var W=cv.width,H=cv.height,c=document.createElement("canvas");c.width=W;c.height=H;var g=c.getContext("2d",{willReadFrequently:true});g.fillStyle="#ebebeb";g.fillRect(0,0,W,H);g.translate(W/2,H/2);g.rotate(deg*Math.PI/180);g.drawImage(cv,-W/2,-H/2);return g.getImageData(0,0,W,H)}
-function seq(fs){return fs.reduce(function(p,f){return p.then(function(t){return t||f()})},Promise.resolve(""))}
-function lerCanvas(cv,fase){var W=cv.width,H=cv.height,g=cv.getContext("2d",{willReadFrequently:true}),im=g.getImageData(0,0,W,H);
-if(fase==0)return seq([function(){return ZW.read(im)},function(){return ZW.read(gray(vavg(lumOf(im.data,W*H),W,H,2),W,H))},function(){var b=bin2(lumOf(im.data,W*H),W,H);return ZW.read(gray(b[0],b[1],b[2]))}]);
-var d=fase==1?7:14;return seq([function(){return ZW.read(rotImg(cv,d))},function(){return ZW.read(rotImg(cv,-d))}])}
-function lerQuadro(v,cv,n){var w=v.videoWidth,s=Math.min(1,1920/w);cv.width=Math.round(w*s);cv.height=Math.round(v.videoHeight*s);cv.getContext("2d",{willReadFrequently:true}).drawImage(v,0,0,cv.width,cv.height);return lerCanvas(cv,n%3)}
-function camera(){
-if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("Este navegador não abre a câmera. Digite o código ou adicione à mão.");return}
-if($("scn"))return;
-var o=document.createElement("div");o.id="scn";o.style.cssText="position:fixed;inset:0;z-index:50;background:#000";
-o.innerHTML='<video id="scv" playsinline muted autoplay style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video><div style="position:absolute;left:4%;right:4%;top:30%;height:30%;border:3px solid #f5b700;border-radius:14px;pointer-events:none"></div><p id="scm" role="status" style="position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 14px);margin:0 auto;width:90%;text-align:center;color:#fff;background:rgba(0,0,0,.65);border-radius:12px;padding:10px;font-weight:700">Aponte para o código de barras da nota</p><div id="scc" style="position:absolute;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div><div style="position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:8px"><button class="btn ghost" style="flex:1;width:auto;background:#fff" onclick="pickFoto()">📷 Foto do código</button><button class="btn" style="flex:1;width:auto" onclick="fechaCam()">Concluir</button></div><input id="scf" type="file" accept="image/*" capture="environment" style="display:none" onchange="fotoCod(this)">';
-document.body.appendChild(o);scn={on:true,last:"",t:0,t0:Date.now(),msgFix:0};abreCam(null)}
-function pickFoto(){$("scf").click()}
-function abreCam(id){
-if(scn&&scn.st){scn.st.getTracks().forEach(function(t){t.stop()});scn.st=null}
-var vc={width:{ideal:1920},height:{ideal:1080}};if(id)vc.deviceId={exact:id};else vc.facingMode={ideal:"environment"};
-navigator.mediaDevices.getUserMedia({video:vc,audio:false}).then(function(st){
-if(!scn||!scn.on){st.getTracks().forEach(function(t){t.stop()});return}
-scn.st=st;var v=$("scv");v.srcObject=st;if(v.play)v.play().catch(function(){});
-var tr=st.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{},adv=[];scn.tr=tr;scn.cp=cp;scn.z=1;
-if(cp.focusMode&&cp.focusMode.indexOf("continuous")>-1)adv.push({focusMode:"continuous"});
-if(cp.zoom){scn.z=Math.min(cp.zoom.max,Math.max(cp.zoom.min,1.5));adv.push({zoom:scn.z})}
-if(adv.length)tr.applyConstraints({advanced:adv}).catch(function(){});
-ctrls();if(!scn.run){scn.run=1;laco(v)}
-}).catch(function(){fechaCam();toast("Não consegui abrir a câmera. Permita o uso da câmera no navegador ou digite o código.")})}
-function ctrls(){var c=$("scc");if(!c||!scn)return;var cp=scn.cp||{},h="",b=function(t,f){return '<button class="btn sm" style="background:#fff;color:#14262e" onclick="'+f+'">'+t+'</button>'};
-if(cp.zoom)h+=b("−","zoomCam(-.5)")+b("+","zoomCam(.5)");if(cp.torch)h+=b("🔦","luzCam()");h+=b("🔄 Câmera","trocaCam()");c.innerHTML=h}
-function zoomCam(d){if(!scn||!scn.cp||!scn.cp.zoom)return;scn.z=Math.min(scn.cp.zoom.max,Math.max(scn.cp.zoom.min,scn.z+d));scn.tr.applyConstraints({advanced:[{zoom:scn.z}]}).catch(function(){})}
-function luzCam(){if(!scn)return;scn.lz=!scn.lz;scn.tr.applyConstraints({advanced:[{torch:scn.lz}]}).catch(function(){})}
-function trocaCam(){navigator.mediaDevices.enumerateDevices().then(function(ds){var v=ds.filter(function(d){return d.kind=="videoinput"});if(v.length<2){toast("Este aparelho só tem uma câmera disponível.");return}scn.di=((scn.di||0)+1)%v.length;abreCam(v[scn.di].deviceId)})}
-function laco(v){var cv=document.createElement("canvas"),det=null;try{if(window.BarcodeDetector)det=new BarcodeDetector({formats:["code_128"]})}catch(x){}
-(function t(){if(!scn||!scn.on)return;scn.n=(scn.n||0)+1;var p=Promise.resolve("");
-if(v.videoWidth){if(det)p=det.detect(v).then(function(r){return r.length?r[0].rawValue:""}).catch(function(){return ""});p=p.then(function(x){return x||lerQuadro(v,cv,scn.n)})}
-p.then(function(x){if(scn&&scn.on){if(x)achou(x);else dica()}}).catch(function(){}).then(function(){if(scn&&scn.on)setTimeout(t,60)})})()}
-function dica(){var m=$("scm");if(!m||!scn||Date.now()<scn.msgFix)return;m.textContent=Date.now()-scn.t0<7000?"Aponte para o código de barras da nota":"Ainda não li. Afaste um pouco, deixe o código reto e bem iluminado, ou use + e Foto do código."}
-function achou(t,f){var k=String(t).replace(/\D/g,"");
-if(k.length!=44){if(k.length>=8&&(f||!scn||k!=scn.bad||Date.now()-scn.tb>3000)){if(scn){scn.bad=k;scn.tb=Date.now()}toast("Li "+k.length+" números, mas a nota tem 44. Tente de novo.")}return}
-if(!f&&scn&&k==scn.last&&Date.now()-scn.t<3000)return;if(scn){scn.last=k;scn.t=Date.now()}if(navigator.vibrate)navigator.vibrate(120);addNF(k)}
-function fotoCod(inp){var f=inp.files&&inp.files[0];inp.value="";if(!f)return;toast("Lendo a foto…");
-createImageBitmap(f).then(function(bm){var s=Math.min(1,3200/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext("2d",{willReadFrequently:true}).drawImage(bm,0,0,c.width,c.height);
-var W=c.width,H=c.height,im=c.getContext("2d").getImageData(0,0,W,H);
-return seq([function(){return ZW.read(im)},function(){return ZW.read(rotImg(c,7))},function(){return ZW.read(rotImg(c,-7))},function(){return ZW.read(rotImg(c,14))},function(){return ZW.read(rotImg(c,-14))},function(){var b=bin2(lumOf(im.data,W*H),W,H);return ZW.read(gray(b[0],b[1],b[2]))}])})
-.then(function(t){if(t)achou(t,1);else toast("Não achei o código na foto. Chegue mais perto, com boa luz, e deixe o código reto.")}).catch(function(){toast("Não consegui abrir a foto.")})}
-function fechaCam(){if(scn){scn.on=false;if(scn.st)scn.st.getTracks().forEach(function(t){t.stop()})}scn=null;var o=$("scn");if(o)o.remove()}
-function chkDV(k){var p=2,s=0,i;for(i=42;i>=0;i--){s+=(+k[i])*p;p=p==9?2:p+1}var r=s%11;return (r<2?0:11-r)==+k[43]}
 function setC(i,v){var r=L()[i];r.c=v.trim();if(S.notas.some(function(n){return n.k==r.k}))guardaN(r);save()}
 function fechar(){var f=L().filter(function(x){return !x.c});if(f.length){toast("Preencha o cliente da NF "+f[0].n);return}ir("assina")}
 function setE(i,v){L()[i].e=v;save();draw()}
 function setQ(i,v){L()[i].q=Math.max(0,parseInt(v)||0);save();draw()}
 function tirar(i){L().splice(i,1);save();draw()}
 var manOpen=false,sv=null;
-function guardaN(r){var i=-1;S.notas.forEach(function(x,j){if(x.k==r.k)i=j});var o={k:r.k,n:r.n,c:r.c,e:r.e,q:r.q,d:hoje,v:"—"};if(i>-1)S.notas[i]=o;else S.notas.push(o)}
+function guardaN(r){var i=-1;S.notas.forEach(function(x,j){if(x.k==r.k)i=j});var p=i>-1?S.notas[i]:null,o={k:r.k,n:r.n,c:r.c,e:r.e,q:r.q,d:r.d||(p&&p.d)||hoje,v:r.v||(p&&p.v)||"—"};if(i>-1)S.notas[i]=o;else S.notas.push(o)}
 function abreS(i){sv=i;draw()}
 function vis(r){return role=="Administrador"||(MK.indexOf(r.t)>-1)==(role=="Assistente")}
 function vS(){
 if(sv!==null){var r=S.salvos[sv];if(!r){sv=null;return vS()}
-return '<div class="row" style="margin-bottom:6px"><b style="font-size:22px">'+e(r.t)+'</b><button class="btn ghost sm" style="flex:none" onclick="sv=null;draw()">Voltar</button></div><p>'+e(r.d)+' · Motorista: '+e(r.m)+(r.g?' · RG/CPF: '+e(r.g):'')+'</p><div class="card"><div class="qty">'+r.tq+' volumes</div><p style="margin:0">'+r.n.length+' nota(s) · '+brk(r.tt)+'</p></div><div class="card" style="padding:8px 14px">'+lin("Nota","Cliente","Emb.","Qtd","font-weight:700;border-top:0")+r.n.map(function(x){return lin(e(x.n),e(x.c),e(x.e),x.q)}).join("")+lin("","TOTAL","",r.tq,"font-weight:700;border-top:2px solid var(--ink)")+'</div><div class="card"><b>Assinatura do motorista</b><img alt="Assinatura" src="'+e(r.s)+'" style="width:100%;background:#fff;border-radius:10px;margin-top:8px"></div><button class="btn" onclick="compartilha('+sv+')">Compartilhar PDF (WhatsApp)</button><div class="row" style="margin-top:12px"><button class="btn ghost" onclick="baixa('+sv+')">Baixar PDF</button><button class="btn ghost" onclick="zap('+sv+')">Resumo no WhatsApp</button></div>'}
+return '<div class="row" style="margin-bottom:6px"><b style="font-size:22px">'+e(r.t)+'</b><button class="btn ghost sm" style="flex:none" onclick="sv=null;draw()">Voltar</button></div><p>'+e(r.d)+' · Motorista: '+e(r.m)+(r.g?' · RG/CPF: '+e(r.g):'')+'</p><div class="card"><div class="qty">'+r.tq+' volumes</div><p style="margin:0">'+r.n.length+' nota(s) · '+brk(r.tt)+'</p></div><div class="card" style="padding:8px 14px">'+lin("Nota","Cliente","Emb.","Qtd","font-weight:700;border-top:0")+r.n.map(function(x){return lin(e(x.n),(x.ok?"✓ ":"")+e(x.c),e(x.e),x.q)}).join("")+lin("","TOTAL","",r.tq,"font-weight:700;border-top:2px solid var(--ink)")+'</div><div class="card"><b>Assinatura do motorista</b><img alt="Assinatura" src="'+e(r.s)+'" style="width:100%;background:#fff;border-radius:10px;margin-top:8px"></div><button class="btn" onclick="compartilha('+sv+')">Compartilhar PDF (WhatsApp)</button><div class="row" style="margin-top:12px"><button class="btn ghost" onclick="baixa('+sv+')">Baixar PDF</button><button class="btn ghost" onclick="zap('+sv+')">Resumo no WhatsApp</button></div><div class="row" style="margin-top:12px"><button class="btn" onclick="copiaPlan('+sv+')">Copiar para planilha (Excel)</button><button class="btn ghost" onclick="baixaCsv('+sv+')">Baixar planilha (.csv)</button></div>'}
 return '<h1>Romaneios salvos</h1><p>Todos os romaneios assinados. Abra para rever ou gere o PDF.</p>'+(S.salvos.some(vis)?S.salvos.map(function(r,i){return !vis(r)?"":'<div class="card"><div class="item"><b style="font-size:20px">'+e(r.t)+'</b><span class="tag g">'+r.n.length+' nota(s)</span></div><p style="margin:4px 0 0">'+e(r.d)+' · Motorista: '+e(r.m)+' · '+r.tq+' volumes</p><div class="row" style="margin:12px 0 0"><button class="btn ghost" onclick="abreS('+i+')">Abrir</button><button class="btn" onclick="compartilha('+i+')">Enviar PDF</button></div></div>'}).join(""):'<div class="card">Nenhum romaneio salvo ainda. Ao fechar e assinar um romaneio, ele aparece aqui.</div>')}
+/* ---- conferencia (marketplace), planilha e XML ---- */
+function cbx(x,i){if(tab!="mk")return "";var a=role=="Administrador";return '<button class="cbx'+(x.ok?" on":"")+'"'+(a?' onclick="conf('+i+')"':' disabled')+' aria-label="Nota conferida" aria-pressed="'+(!!x.ok)+'">'+(x.ok?"✓":"")+'</button>'}
+function conf(i){if(role!="Administrador")return;var x=L()[i];if(!x)return;x.ok=!x.ok;save();draw()}
+function cnt(){if(tab!="mk")return "";var c=L().filter(function(x){return x.ok}).length;return '<p style="margin:6px 0 0;font-weight:700;color:'+(c==L().length?"var(--ok)":"var(--ink)")+'">Conferidas: '+c+' de '+L().length+'</p>'}
+function stOk(x){if(tab!="mk")return "";return '<p style="margin:10px 0 0;font-weight:700;color:'+(x.ok?"var(--ok)":"var(--mute)")+'">'+(x.ok?"✓ Conferido":(role=="Administrador"?"Toque no quadrado ao lado da NF para marcar como conferido":"Aguardando conferência"))+'</p>'}
+function aviso(){if(tab!="mk")return "";var f=L().filter(function(x){return !x.ok}).length;return f?'<p style="color:var(--bad);font-weight:700">Atenção: '+f+' nota(s) ainda sem conferência.</p>':""}
+function linhas(r){var mk=MK.indexOf(r.t)>-1;return r.n.map(function(x){var l=[num(x.n)||x.n,x.c||"",x.e,x.q];if(mk)l.push(x.ok?"OK":"");return l})}
+function tsv(r){return linhas(r).map(function(l){return l.map(function(c){return String(c).replace(/[\t\r\n]+/g," ")}).join("\t")}).join("\n")}
+function csv(r){var cab=["NF","Cliente","Embalagem","Volumes"];if(MK.indexOf(r.t)>-1)cab.push("Conferido");return "\uFEFF"+[cab].concat(linhas(r)).map(function(l){return l.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(";")}).join("\r\n")}
+function copia2(t,msg){var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy")}catch(x){}a.remove();toast(ok?msg:"Não consegui copiar. Use Baixar planilha.")}
+function copia(t,msg){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast(msg)}).catch(function(){copia2(t,msg)})}else copia2(t,msg)}
+function copiaPlan(i){var r=S.salvos[i];if(r)copia(tsv(r),"Copiado! Abra a planilha e cole (Ctrl+V).")}
+function baixaCsv(i){var r=S.salvos[i];if(!r)return;baixaArq({blob:new Blob([csv(r)],{type:"text/csv;charset=utf-8"}),nome:"romaneio-"+r.t.replace(/[^\w-]+/g,"-")+"-"+r.id+".csv"});toast("Planilha baixada")}
+function normE(s){var u=String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");if(!u)return "";for(var i=0;i<EMB.length;i++)if(u.indexOf(EMB[i].toLowerCase())>-1)return EMB[i];if(/\bcx\b|caix/.test(u))return "Caixa";return "Volume"}
+function impBtn(){return '<button class="btn ghost" style="margin-bottom:12px" onclick="pickXml()">Importar nota (XML)</button><input id="xf" type="file" accept=".xml,text/xml,application/xml" multiple style="display:none" onchange="impXml(this)">'}
+function pickXml(){$("xf").click()}
+function lerTxt(f){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(String(r.result))};r.onerror=no;r.readAsText(f)})}
+function parseNfe(t){var d=new DOMParser().parseFromString(t,"text/xml");if(d.getElementsByTagName("parsererror").length)return null;
+var g=function(p,n){var a=(p||d).getElementsByTagNameNS("*",n);return a.length?a[0]:null},tx=function(p,n){var a=g(p,n);return a?a.textContent.trim():""};
+var nNF=tx(null,"nNF");if(!nNF)return null;
+var dest=g(null,"dest"),vols=d.getElementsByTagNameNS("*","vol"),q=0,esp="",i;
+for(i=0;i<vols.length;i++){q+=parseInt(tx(vols[i],"qVol"))||0;if(!esp)esp=tx(vols[i],"esp")}
+var dh=tx(null,"dhEmi")||tx(null,"dEmi"),vn=parseFloat(tx(null,"vNF"));
+return {k:"manual-"+num(nNF),n:nNF.padStart(9,"0").replace(/(\d{3})(\d{3})(\d{3})/,"$1.$2.$3"),c:dest?tx(dest,"xNome"):"",e:normE(esp),q:q,d:dh?dh.slice(0,10).split("-").reverse().join("/"):"",v:isNaN(vn)?"—":"R$ "+vn.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}}
+function impXml(inp){var fs=[].slice.call(inp.files||[]);inp.value="";if(!fs.length)return;toast("Lendo "+fs.length+" arquivo(s)…");
+Promise.all(fs.map(function(f){return lerTxt(f).then(parseNfe).catch(function(){return null})})).then(function(rs){var ok=rs.filter(Boolean);ok.forEach(guardaN);if(ok.length)save();draw();
+toast(ok.length?ok.length+" nota(s) importada(s)"+(ok.length<rs.length?". "+(rs.length-ok.length)+" arquivo(s) não são notas válidas.":"."):"Nenhum arquivo era uma nota fiscal em XML válido.")})}
 /* ---- PDF, compartilhar e WhatsApp ---- */
-function mkPdf(r){var d=new jspdf.jsPDF({unit:"mm",format:"a4"}),y=20;
+function mkPdf(r){var d=new jspdf.jsPDF({unit:"mm",format:"a4"}),y=20,mk=MK.indexOf(r.t)>-1,cx=mk?42:45,cw=mk?84:92,xe=mk?128:140,xq=mk?160:180;
 d.setFontSize(18);d.text("Livem - Romaneio de coleta",15,y);y+=9;
 d.setFontSize(11);d.text("Transportadora: "+r.t,15,y);y+=6;d.text("Data: "+r.d,15,y);y+=6;d.text("Motorista: "+r.m,15,y);y+=6;if(r.g){d.text("RG/CPF: "+r.g,15,y);y+=6}y+=4;
-d.setFont(undefined,"bold");d.text("Nota",15,y);d.text("Cliente",45,y);d.text("Emb.",140,y);d.text("Qtd",180,y);d.setFont(undefined,"normal");y+=2;d.line(15,y,195,y);y+=6;
-r.n.forEach(function(x){var ls=d.splitTextToSize(String(x.c||"-"),92);if(y+ls.length*5>265){d.addPage();y=20}d.text(String(x.n),15,y);d.text(ls,45,y);d.text(String(x.e),140,y);d.text(String(x.q),180,y);y+=ls.length*5+2});
+d.setFont(undefined,"bold");d.text("Nota",15,y);d.text("Cliente",cx,y);d.text("Emb.",xe,y);d.text("Qtd",xq,y);if(mk)d.text("Conf.",178,y);d.setFont(undefined,"normal");y+=2;d.line(15,y,195,y);y+=6;
+r.n.forEach(function(x){var ls=d.splitTextToSize(String(x.c||"-"),cw);if(y+ls.length*5>265){d.addPage();y=20}d.text(String(x.n),15,y);d.text(ls,cx,y);d.text(String(x.e),xe,y);d.text(String(x.q),xq,y);if(mk)d.text(x.ok?"OK":"-",178,y);y+=ls.length*5+2});
 d.line(15,y-3,195,y-3);y+=4;d.setFont(undefined,"bold");d.text("TOTAL: "+r.tq+" volumes em "+r.n.length+" nota(s)",15,y);y+=12;
 if(y>220){d.addPage();y=20}
 d.setFont(undefined,"normal");d.text("Assinatura do motorista:",15,y);y+=3;if(r.s)d.addImage(r.s,"PNG",15,y,90,33);y+=38;d.text(r.m+(r.g?" - RG/CPF "+r.g:""),15,y);return d}
@@ -311,31 +278,38 @@ function baixa(i){var a=pdfArq(i);if(a){baixaArq(a);toast("PDF baixado")}}
 function zap(i){var r=S.salvos[i];if(!r)return;var t="*Romaneio "+r.t+"*\n"+r.d+"\nMotorista: "+r.m+(r.g?" (RG/CPF "+r.g+")":"")+"\n*"+r.n.length+" nota(s), "+r.tq+" volume(s)*\n\n"+r.n.map(function(x){return "- NF "+x.n+" | "+(x.c||"-")+" | "+x.e+" x"+x.q}).join("\n");window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank")}
 function pdf(i){compartilha(i)}
 function num(s){return String(s).replace(/\D/g,"").replace(/^0+/,"")}
-function manualForm(){return '<details class="card" '+(manOpen||tab=="mk"?"open":"")+' ontoggle="manOpen=this.open"><summary style="font-weight:700;cursor:pointer;min-height:44px">'+(tab=="mk"?"Adicionar nota à mão":"O código não funcionou? Adicione a nota à mão")+'</summary><label for="mnf">Número da NF</label><input id="mnf" inputmode="numeric" placeholder="Ex.: 386"><label for="mcl">Nome do cliente</label><input id="mcl" placeholder="Nome do cliente"><label for="mem">Tipo de embalagem</label><select id="mem">'+EMB.map(function(m){return '<option>'+m+'</option>'}).join("")+'</select><label for="mqt">Quantidade</label><input id="mqt" type="number" inputmode="numeric" min="1" placeholder="Quantidade"><button class="btn" onclick="addMan()">Adicionar nota</button></details>'}
-function addMan(){var n=$("mnf").value.trim(),c=$("mcl").value.trim(),q=Math.floor(+$("mqt").value),m=$("mem").value;
-if(!num(n)){toast("Digite o número da NF");return}
-if(!c){toast("Digite o nome do cliente");return}
-if(!(q>0)){toast("Digite a quantidade");return}
+var lastE="Caixa";
+function manualForm(){var k='onkeydown="enterMan(event)"';
+return '<div class="card"><b>Adicionar nota</b><label for="mnf" style="margin-top:8px">Número da NF</label><input id="mnf" inputmode="numeric" autocomplete="off" placeholder="Ex.: 386" onchange="achaNota(this.value)" '+k+'><label for="mcl">Nome do cliente</label><input id="mcl" autocomplete="off" placeholder="Nome do cliente" '+k+'><label for="mem">Tipo de embalagem</label><select id="mem" '+k+'>'+EMB.map(function(m){return '<option'+(m==lastE?" selected":"")+'>'+m+'</option>'}).join("")+'</select><label for="mqt">Quantidade (volumes)</label><input id="mqt" type="number" inputmode="numeric" min="1" placeholder="Quantidade" '+k+'><button class="btn" onclick="addMan()">Adicionar nota (Enter)</button></div>'}
+function enterMan(ev){if(ev.key!="Enter")return;ev.preventDefault();
+if(ev.target.id=="mnf"){achaNota($("mnf").value);$(!$("mcl").value?"mcl":!($("mqt").value>0)?"mqt":"mcl").focus();return}
+addMan(1)}
+function achaNota(v){var k=num(v);if(!k)return;var x=todas().filter(function(n){return num(n.n)==k})[0];if(!x)return;
+var c=$("mcl"),q=$("mqt"),f=0;if(c&&!c.value&&x.c){c.value=x.c;f=1}if(x.e&&$("mem")){$("mem").value=x.e;f=1}if(q&&!q.value&&x.q>0){q.value=x.q;f=1}
+if(f)toast("Dados da nota "+x.n+" preenchidos. Confira e aperte Enter.")}
+function addMan(soft){var n=$("mnf").value.trim(),c=$("mcl").value.trim(),q=Math.floor(+$("mqt").value),m=$("mem").value;
+var fl=!num(n)?["mnf","Digite o número da NF"]:!c?["mcl","Digite o nome do cliente"]:!(q>0)?["mqt","Digite a quantidade"]:null;
+if(fl){if(soft!==1)toast(fl[1]);$(fl[0]).focus();return}
 var dup=null;Object.keys(S.tr).forEach(function(t){if(S.tr[t].some(function(r){return num(r.n)==num(n)}))dup=t});
 if(dup){toast("A NF "+n+" já está no romaneio "+dup);return}
-var r={k:"manual-"+num(n),n:n,c:c,e:m,q:q};L().unshift(r);guardaN(r);save();manOpen=true;draw();toast("Nota "+n+" adicionada")}
+var r={k:"manual-"+num(n),n:n,c:c,e:m,q:q};L().unshift(r);guardaN(r);save();lastE=m;draw();toast("Nota "+n+" adicionada");var nf=$("mnf");if(nf)nf.focus()}
 function ir(f){fase=f;draw()}
 function initSig(){var c=$("cv");if(!c)return;c.width=c.offsetWidth;c.height=c.offsetHeight;var g=c.getContext("2d");g.lineWidth=3;g.lineCap="round";g.strokeStyle="#14262e";sg=false;var on=false;
 c.onpointerdown=function(ev){on=true;c.setPointerCapture(ev.pointerId);var r=c.getBoundingClientRect();g.beginPath();g.moveTo(ev.clientX-r.left,ev.clientY-r.top)};
 c.onpointermove=function(ev){if(!on)return;var r=c.getBoundingClientRect();g.lineTo(ev.clientX-r.left,ev.clientY-r.top);g.stroke();sg=true};
 c.onpointerup=function(){on=false}}
-function fimRom(){var n=$("mn").value.trim();if(!n){toast("Digite o nome do motorista");return}var dc=$("md").value.trim();if(dc.replace(/[^0-9a-zA-Z]/g,"").length<5){toast("Digite o RG ou o CPF do motorista");return}if(!sg){toast("O motorista precisa assinar");return}motor=n;var T=tot();fechadas=L().map(function(x){return x.k});S.salvos.unshift({id:Date.now(),t:cur,d:new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}),m:n,g:dc,n:L().map(function(x){return {k:x.k,n:x.n,c:x.c,e:x.e,q:x.q}}),tq:T.n,tt:T.t,s:$("cv").toDataURL("image/png")});save();ir("ok")}
+function fimRom(){var n=$("mn").value.trim();if(!n){toast("Digite o nome do motorista");return}var dc=$("md").value.trim();if(dc.replace(/[^0-9a-zA-Z]/g,"").length<5){toast("Digite o RG ou o CPF do motorista");return}if(!sg){toast("O motorista precisa assinar");return}motor=n;var T=tot();fechadas=L().map(function(x){return x.k});S.salvos.unshift({id:Date.now(),t:cur,d:new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}),m:n,g:dc,n:L().map(function(x){return {k:x.k,n:x.n,c:x.c,e:x.e,q:x.q,ok:!!x.ok}}),tq:T.n,tt:T.t,s:$("cv").toDataURL("image/png")});save();ir("ok")}
 function novoRom(){S.tr[cur]=S.tr[cur].filter(function(x){return fechadas.indexOf(x.k)<0});save();ir("lista")}
 function lin(a,b,c,d,s){return '<div class="tbl ln" style="'+(s||"")+'"><span>'+a+'</span><span>'+b+'</span><span>'+c+'</span><b style="text-align:right">'+d+'</b></div>'}
 function vR(){
 if(cur===null){var ks=lista();return '<h1>'+(tab=="mk"?"Romaneios dos marketplaces":"Romaneio")+'</h1><p>Escolha '+(tab=="mk"?"o marketplace":"a transportadora")+'.</p>'+ks.map(function(n,i){var a=S.tr[n],q=0;a.forEach(function(x){q+=x.q});return '<div class="card"><div class="item"><b style="font-size:22px">'+e(n)+'</b><span class="tag '+(a.length?"":"g")+'">'+(a.length?a.length+" nota(s) · "+q+" volumes":"Vazio")+'</span></div><br><button class="btn" onclick="abrir('+i+')">Abrir romaneio</button></div>'}).join("")+(role=="Administrador"&&tab=="rom"?'<div class="card"><label for="nt">Nova transportadora</label><input id="nt" placeholder="Nome da transportadora"><button class="btn ghost" onclick="addTR()">Adicionar transportadora</button></div>':'')}
 var T=tot(),H='<div class="row" style="margin-bottom:6px"><b style="font-size:22px">'+e(cur)+'</b>'+(fase=="lista"?'<button class="btn ghost sm" style="flex:none" onclick="cur=null;draw()">Trocar</button>':'')+'</div>';
-if(fase=="ok")return H+'<div class="card"><h1>Romaneio salvo ✓</h1><p>'+L().length+' nota(s) e '+T.n+' volume(s) entregues a <b>'+e(motor)+'</b>, com assinatura.</p><p>Ele ficou guardado na aba Salvos, onde você pode abrir de novo e gerar o PDF.</p><button class="btn" style="margin-bottom:12px" onclick="compartilha(0)">Compartilhar PDF (WhatsApp)</button><button class="btn ghost" onclick="zap(0)">Resumo no WhatsApp</button></div><button class="btn" onclick="novoRom()">Começar novo romaneio</button>';
-if(fase=="assina")return H+'<h1>Romaneio de coleta</h1><p>'+hoje+' · Veja a lista e assine no final.</p><div class="card"><div class="qty">'+T.n+' volumes</div><p style="margin:0">'+L().length+' nota(s) · '+brk(T.t)+'</p></div><div class="card" style="padding:8px 14px">'+lin("Nota","Cliente","Emb.","Qtd","font-weight:700;border-top:0")+L().map(function(x){return lin(x.n,e(x.c),x.e,x.q)}).join("")+lin("","TOTAL","",T.n,"font-weight:700;border-top:2px solid var(--ink)")+'</div><label for="mn">Nome do motorista</label><input id="mn" placeholder="Nome completo"><label for="md">RG ou CPF do motorista</label><input id="md" autocomplete="off" placeholder="Digite o RG ou o CPF"><label>Assine com o dedo</label><canvas id="cv"></canvas><div class="row"><button class="btn ghost" onclick="initSig()">Limpar</button><button class="btn ok" onclick="fimRom()">Confirmar e assinar</button></div><button class="btn ghost" onclick="ir(\'lista\')">Voltar</button>';
-H+=(tab=="mk")?'<h1>Romaneio de hoje</h1><p>Adicione as notas à mão. Quando o motorista chegar, feche o romaneio.</p>':'<h1>Romaneio de hoje</h1><p>Bipe as notas ao longo do dia. Quando o motorista chegar, feche o romaneio.</p><input id="ck" inputmode="numeric" autocomplete="off" aria-label="Código de barras da nota" placeholder="Código de barras da nota" oninput="chk(this.value)" onkeydown="if(event.key==\'Enter\')addNF(this.value)"><button class="btn" style="margin-bottom:12px" onclick="camera()">📷 Ler com a câmera</button>';
+if(fase=="ok")return H+'<div class="card"><h1>Romaneio salvo ✓</h1><p>'+L().length+' nota(s) e '+T.n+' volume(s) entregues a <b>'+e(motor)+'</b>, com assinatura.</p><p>Ele ficou guardado na aba Salvos, onde você pode abrir de novo e gerar o PDF.</p><button class="btn" style="margin-bottom:12px" onclick="compartilha(0)">Compartilhar PDF (WhatsApp)</button><button class="btn ghost" style="margin-bottom:12px" onclick="zap(0)">Resumo no WhatsApp</button><button class="btn ghost" onclick="copiaPlan(0)">Copiar para planilha (Excel)</button></div><button class="btn" onclick="novoRom()">Começar novo romaneio</button>';
+if(fase=="assina")return H+'<h1>Romaneio de coleta</h1><p>'+hoje+' · Veja a lista e assine no final.</p><div class="card"><div class="qty">'+T.n+' volumes</div><p style="margin:0">'+L().length+' nota(s) · '+brk(T.t)+'</p></div><div class="card" style="padding:8px 14px">'+lin("Nota","Cliente","Emb.","Qtd","font-weight:700;border-top:0")+L().map(function(x){return lin(x.n,(tab=="mk"?(x.ok?"✓ ":"✗ "):"")+e(x.c),x.e,x.q)}).join("")+lin("","TOTAL","",T.n,"font-weight:700;border-top:2px solid var(--ink)")+'</div>'+aviso()+'<label for="mn">Nome do motorista</label><input id="mn" placeholder="Nome completo"><label for="md">RG ou CPF do motorista</label><input id="md" autocomplete="off" placeholder="Digite o RG ou o CPF"><label>Assine com o dedo</label><canvas id="cv"></canvas><div class="row"><button class="btn ghost" onclick="initSig()">Limpar</button><button class="btn ok" onclick="fimRom()">Confirmar e assinar</button></div><button class="btn ghost" onclick="ir(\'lista\')">Voltar</button>';
+H+='<h1>Romaneio de hoje</h1><p>Adicione as notas à mão. Quando o motorista chegar, feche o romaneio.</p>';
 H+=manualForm();
-if(!L().length)return H+'<div class="card">'+(tab=="mk"?"Nenhuma nota ainda. Preencha os campos acima para adicionar a primeira.":"Nenhuma nota ainda. Bipe a primeira nota ou adicione à mão.")+'</div>';
-return H+'<div class="card"><div class="qty">'+T.n+' volumes</div><p style="margin:0">'+L().length+' nota(s) · '+brk(T.t)+'</p></div>'+L().map(function(x,i){return '<div class="card"><div class="item"><b>NF '+x.n+'</b><button class="btn ghost sm" onclick="tirar('+i+')">Tirar</button></div><input aria-label="Cliente da NF '+e(x.n)+'" placeholder="Nome do cliente" value="'+e(x.c)+'" onchange="setC('+i+',this.value)" style="margin:6px 0 10px"><div class="row" style="margin:0"><select aria-label="Embalagem" onchange="setE('+i+',this.value)" style="margin:0">'+EMB.map(function(m){return '<option'+(m==x.e?" selected":"")+'>'+m+'</option>'}).join("")+'</select><input type="number" aria-label="Quantidade" inputmode="numeric" min="0" value="'+x.q+'" onchange="setQ('+i+',this.value)" style="margin:0"></div></div>'}).join("")+'<button class="btn" onclick="fechar()">Fechar romaneio e coletar assinatura</button>'}
+if(!L().length)return H+'<div class="card">'+"Nenhuma nota ainda. Preencha os campos acima e aperte Enter."+'</div>';
+return H+'<div class="card"><div class="qty">'+T.n+' volumes</div><p style="margin:0">'+L().length+' nota(s) · '+brk(T.t)+'</p>'+cnt()+'</div>'+L().map(function(x,i){return '<div class="card"><div class="item"><div style="display:flex;align-items:center;gap:10px">'+cbx(x,i)+'<b>NF '+x.n+'</b></div><button class="btn ghost sm" onclick="tirar('+i+')">Tirar</button></div><input aria-label="Cliente da NF '+e(x.n)+'" placeholder="Nome do cliente" value="'+e(x.c)+'" onchange="setC('+i+',this.value)" style="margin:6px 0 10px"><div class="row" style="margin:0"><select aria-label="Embalagem" onchange="setE('+i+',this.value)" style="margin:0">'+EMB.map(function(m){return '<option'+(m==x.e?" selected":"")+'>'+m+'</option>'}).join("")+'</select><input type="number" aria-label="Quantidade" inputmode="numeric" min="0" value="'+x.q+'" onchange="setQ('+i+',this.value)" style="margin:0"></div>'+stOk(x)+'</div>'}).join("")+'<button class="btn" onclick="fechar()">Fechar romaneio e coletar assinatura</button>'}
 iniciar();
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>

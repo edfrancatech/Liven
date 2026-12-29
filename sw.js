@@ -1,5 +1,5 @@
-const V="livem-v6";
-const ARQ=["./","index.html","manifest.webmanifest","jspdf.umd.min.js","scan.min.js","zxing_reader.wasm","fb.min.js","atkinson-400.woff2","atkinson-700.woff2","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png"];
+const V="livem-v7";
+const ARQ=["./","index.html","manifest.webmanifest","jspdf.umd.min.js","fb.min.js","atkinson-400.woff2","atkinson-700.woff2","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(ARQ)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET"||new URL(r.url).origin!==location.origin)return;
